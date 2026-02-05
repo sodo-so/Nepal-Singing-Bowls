@@ -1,0 +1,116 @@
+<div class="bg-brand-navy p-4 sm:p-6 md:p-8 rounded-lg">
+  <h2 class="text-3xl font-serif text-white mb-6">{{ 'admin.users.title' | translate }}</h2>
+
+  @if (status() === 'loading') {
+    <p class="text-center">{{ 'admin.loading' | translate }}</p>
+  } @else if (status() === 'error') {
+    <div class="text-center text-red-400 p-4 bg-red-900/30 rounded-lg">
+      <p class="font-bold">{{ 'admin.error' | translate }}</p>
+      @if(errorMessage()) {
+        <p class="text-sm mt-2 font-mono bg-brand-dark p-2 rounded">{{ errorMessage() }}</p>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- User List -->
+      <div class="md:col-span-1 bg-brand-dark/50 rounded-lg p-4 h-[70vh] flex flex-col">
+        <h3 class="text-xl font-serif text-white mb-4">{{ 'admin.tabs.users' | translate }}</h3>
+        @if (users().length > 0) {
+          <div class="overflow-y-auto pr-2">
+            @for (user of users(); track user.id) {
+              <button 
+                (click)="selectUser(user)"
+                [class]="selectedUser()?.id === user.id ? 'bg-brand-purple/50' : 'hover:bg-brand-navy/70'"
+                class="w-full text-left p-3 rounded-md transition-colors mb-2">
+                <p class="font-semibold text-white truncate">{{ user.full_name }}</p>
+                <p class="text-sm text-brand-text truncate">{{ user.email }}</p>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="text-sm text-brand-text">{{ 'admin.users.noUsers' | translate }}</p>
+        }
+      </div>
+
+      <!-- Message View -->
+      <div class="md:col-span-2 bg-brand-dark/50 rounded-lg p-4 h-[70vh] flex flex-col">
+        @if (selectedUser(); as user) {
+          <div class="flex-grow flex flex-col">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-gray-700 pb-3 mb-4">
+              <h3 class="text-xl font-serif text-white">
+                {{ 'admin.users.messageHistoryTitle' | translate }} <span class="text-brand-purple">{{ user.full_name }}</span>
+              </h3>
+              <div class="flex items-center gap-2">
+                <label for="user-role" class="text-sm font-medium text-brand-text">{{ 'admin.users.role' | translate }}:</label>
+                @if (isFullAdmin() && user.id !== supabaseService.user()?.id) {
+                  <select 
+                    id="user-role" 
+                    [value]="user.role"
+                    (change)="updateRole($event)"
+                    [disabled]="isSubmitting()"
+                    class="bg-brand-navy text-white text-sm rounded-md p-1 border border-brand-purple/50 focus:ring-brand-purple focus:border-brand-purple">
+                    <option value="user">{{ 'admin.users.roles.user' | translate }}</option>
+                    <option value="viewer">{{ 'admin.users.roles.viewer' | translate }}</option>
+                    <option value="admin">{{ 'admin.users.roles.admin' | translate }}</option>
+                  </select>
+                } @else {
+                  <span class="text-white font-semibold">
+                    @switch (user.role) {
+                      @case ('admin') { {{ 'admin.users.roles.admin' | translate }} }
+                      @case ('viewer') { {{ 'admin.users.roles.viewer' | translate }} }
+                      @case ('user') { {{ 'admin.users.roles.user' | translate }} }
+                    }
+                  </span>
+                }
+              </div>
+            </div>
+
+
+            @if (messageStatus() === 'loading') {
+              <p class="flex-grow flex items-center justify-center">{{ 'messages.loading' | translate }}</p>
+            } @else if (messageStatus() === 'empty') {
+               <p class="flex-grow flex items-center justify-center text-brand-text">{{ 'messages.empty.title' | translate }}</p>
+            } @else if (messageStatus() === 'error') {
+              <p class="flex-grow flex items-center justify-center text-red-400">{{ 'messages.error.title' | translate }}</p>
+            } @else {
+              <div class="flex-grow overflow-y-auto space-y-4 pr-2">
+                @for (message of messages(); track message.id) {
+                  <div class="bg-brand-navy p-4 rounded-lg">
+                    <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
+                      <span>{{ message.created_at | date:'medium' }}</span>
+                      @if (message.order_id) {
+                        <span>{{ 'messages.regardingOrder' | translate }} #{{ message.order_id }}</span>
+                      }
+                    </div>
+                    <p class="text-white whitespace-pre-wrap">{{ message.content }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            @if(isFullAdmin()) {
+              <form [formGroup]="messageForm" (ngSubmit)="sendMessage()" class="mt-4 pt-4 border-t border-gray-700">
+                <h4 class="text-lg font-serif text-white mb-2">{{ 'admin.users.form.sendMessage' | translate }}</h4>
+                <textarea formControlName="content" rows="4" [placeholder]="'admin.users.form.messagePlaceholder' | translate" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple"></textarea>
+                <div class="flex justify-end mt-2">
+                  <button type="submit" [disabled]="isSubmitting() || messageForm.invalid" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-6 rounded-md transition-colors disabled:opacity-50 flex items-center min-w-[120px] justify-center">
+                    @if (isSubmitting()) {
+                      <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                      <span class="ml-2">{{ 'admin.users.form.sending' | translate }}</span>
+                    } @else {
+                      <span>{{ 'admin.users.form.sendButton' | translate }}</span>
+                    }
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        } @else {
+          <div class="h-full flex items-center justify-center text-brand-text">
+            <p>{{ 'admin.users.selectUserPrompt' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

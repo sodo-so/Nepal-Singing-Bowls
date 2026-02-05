@@ -1,0 +1,13 @@
+<section class="relative h-screen flex items-center justify-center text-center text-white overflow-hidden">
+  <div class="absolute inset-0 z-0">
+    <img [src]="heroImage()" [alt]="'hero.alt' | translate" class="w-full h-full object-cover">
+    <div class="absolute inset-0 bg-brand-dark opacity-70"></div>
+  </div>
+  <div class="relative z-10 p-6 flex flex-col items-center">
+    <h1 class="text-5xl md:text-7xl font-serif font-bold leading-tight mb-4 animate-fade-in-down">{{ heroTitle() | translate }}</h1>
+    <p class="text-lg md:text-xl max-w-2xl mb-8 text-brand-off-white animate-fade-in-up">{{ heroSubtitle() | translate }}</p>
+    <button (click)="explore()" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-8 rounded-md text-lg transition-transform transform hover:scale-105 duration-300 animate-fade-in-up">
+      {{ 'hero.exploreButton' | translate }}
+    </button>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<div class="bg-brand-dark py-20 px-4 text-brand-text">
+  <div class="container mx-auto max-w-6xl">
+    
+    @if (!orderPlaced()) {
+      <h1 class="text-4xl md:text-5xl font-serif text-white font-bold mb-8 text-center">{{ 'checkout.title' | translate }}</h1>
+      <div class="grid lg:grid-cols-2 gap-12">
+        <!-- Shipping Form -->
+        <div class="bg-brand-navy p-8 rounded-lg">
+          <h2 class="text-2xl font-serif text-white mb-6">{{ 'checkout.shipping.title' | translate }}</h2>
+          <form [formGroup]="shippingForm" (ngSubmit)="placeOrder()" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.email' | translate }}</label>
+              <input type="email" formControlName="email" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.fullName' | translate }}</label>
+              <input type="text" formControlName="fullName" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.address' | translate }}</label>
+              <input type="text" formControlName="address" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.city' | translate }}</label>
+                <input type="text" formControlName="city" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.country' | translate }}</label>
+                <input type="text" formControlName="country" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">{{ 'checkout.shipping.zip' | translate }}</label>
+                <input type="text" formControlName="zip" class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-brand-navy p-8 rounded-lg">
+          <h2 class="text-2xl font-serif text-white mb-6">{{ 'checkout.summary.title' | translate }}</h2>
+          <div class="space-y-4 max-h-64 overflow-y-auto pr-2">
+            @for (item of cartItems(); track item.product.id) {
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <div class="relative">
+                    <img [src]="item.product.image_url || item.product.thumbnail_url || 'https://picsum.photos/64/64'" [alt]="item.product.name | translate" width="64" height="64" class="rounded-md object-cover w-16 h-16">
+                    <span class="absolute -top-2 -right-2 bg-brand-purple text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{{item.quantity}}</span>
+                  </div>
+                  <div>
+                    <p class="text-white">{{ item.product.name | translate }}</p>
+                    <p class="text-sm">{{ item.product.note | translate }}</p>
+                  </div>
+                </div>
+                <p class="text-white font-semibold">${{ (item.product.price * item.quantity).toFixed(2) }}</p>
+              </div>
+            }
+          </div>
+
+          <div class="mt-6 pt-6 border-t border-gray-700">
+            <div class="flex justify-between items-center text-xl">
+              <span class="text-white font-semibold">{{ 'checkout.summary.total' | translate }}</span>
+              <span class="text-white font-bold">${{ cartTotal().toFixed(2) }}</span>
+            </div>
+
+            <button (click)="placeOrder()" [disabled]="isSubmitting() || shippingForm.invalid" class="mt-6 w-full bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-6 rounded-md transition-colors duration-300 disabled:opacity-50 flex items-center justify-center">
+              @if (isSubmitting()) {
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <span class="ml-2">{{ 'common.processing' | translate }}</span>
+              } @else {
+                <span>{{ 'checkout.summary.placeOrderButton' | translate }}</span>
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- Success Message -->
+      <div class="text-center bg-brand-navy p-12 rounded-lg max-w-2xl mx-auto">
+        <svg class="mx-auto h-16 w-16 text-green-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+        <h2 class="text-3xl font-serif text-white mb-4">{{ 'checkout.success.title' | translate }}</h2>
+        <p class="text-brand-text mb-6">{{ 'checkout.success.subtitle' | translate }}</p>
+        <button (click)="onNavigateHome()" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-8 rounded-md text-lg transition-colors duration-300">
+          {{ 'checkout.success.button' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

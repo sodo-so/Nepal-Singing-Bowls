@@ -1,0 +1,120 @@
+
+<div class="bg-brand-navy p-2 sm:p-4 md:p-8 rounded-lg">
+    @switch (status()) {
+      @case ('loading') { <p class="text-center">{{ 'admin.loading' | translate }}</p> }
+      @case ('error') {
+        <div class="text-center text-red-400 p-4 bg-red-900/30 rounded-lg">
+          <p class="font-bold">{{ 'admin.error' | translate }}</p>
+          @if(errorMessage()) {
+              <p class="text-sm mt-2 font-mono bg-brand-dark p-2 rounded">{{ errorMessage() }}</p>
+          }
+          <button (click)="loadOrders()" class="mt-4 bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors">{{ 'admin.form.tryAgain' | translate }}</button>
+        </div>
+      }
+      @case ('success') {
+        <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
+          <h2 class="text-3xl font-serif text-white">{{ 'admin.orders.title' | translate }}</h2>
+        </div>
+  
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[700px] text-left">
+            <thead><tr class="border-b border-gray-700"><th class="p-3">{{ 'admin.orders.table.orderId' | translate }}</th><th class="p-3">{{ 'admin.orders.table.customer' | translate }}</th><th class="p-3">{{ 'admin.orders.table.date' | translate }}</th><th class="p-3">{{ 'admin.orders.table.total' | translate }}</th><th class="p-3">{{ 'admin.orders.table.status' | translate }}</th><th class="p-3">{{ 'admin.orders.table.actions' | translate }}</th></tr></thead>
+            <tbody>
+              @for (order of orders(); track order.id) {
+                <tr class="border-b border-gray-800">
+                  <td class="p-3 text-white">#{{ order.id }}</td>
+                  <td class="p-3">{{ order.profiles?.full_name || order.shipping_info.email }}</td>
+                  <td class="p-3 text-sm">{{ order.created_at | date:'medium' }}</td>
+                  <td class="p-3 text-white">${{ order.total.toFixed(2) }}</td>
+                  <td class="p-3"><span [class]="getOrderStatusClass(order.status)" class="px-2 py-1 text-xs font-medium rounded-full">{{ order.status | translate:{'scope': 'orderStatuses'} }}</span></td>
+                  <td class="p-3 space-x-2">
+                    <button (click)="editOrder(order)" [disabled]="isSubmitting()" class="text-blue-400 hover:underline disabled:opacity-50">{{ 'common.manage' | translate }}</button>
+                    @if(isFullAdmin()) {
+                      <button (click)="deleteOrder(order.id)" [disabled]="isSubmitting()" class="text-red-400 hover:underline disabled:opacity-50">{{ 'common.delete' | translate }}</button>
+                    }
+                  </td>
+                </tr>
+                @if (editingOrder()?.id === order.id) {
+                  <tr>
+                    <td colspan="6" class="p-0">
+                      <div id="edit-order-form-{{order.id}}" class="bg-brand-dark p-4 sm:p-6 rounded-lg my-2 border-2 border-brand-purple">
+                          <h3 class="text-xl font-serif text-white mb-4">{{ 'admin.orders.form.title' | translate }} #{{order.id}}</h3>
+                          <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="font-semibold text-white mb-2">{{ 'admin.orders.form.customerDetails' | translate }}</h4>
+                                <p><span class="text-brand-text">{{ 'admin.orders.form.customerName' | translate }}:</span> {{ order.profiles?.full_name }}</p>
+                                <p><span class="text-brand-text">{{ 'admin.orders.form.customerEmail' | translate }}:</span> {{ order.shipping_info.email }}</p>
+                              </div>
+                              <div>
+                                <h4 class="font-semibold text-white mb-2">{{ 'admin.orders.form.shippingInfo' | translate }}</h4>
+                                <p>{{ order.shipping_info.address }}</p>
+                                <p>{{ order.shipping_info.city }}, {{ order.shipping_info.zip }}, {{ order.shipping_info.country }}</p>
+                              </div>
+                              <div>
+                                <h4 class="font-semibold text-white mb-2">{{ 'admin.orders.form.items' | translate }}</h4>
+                                <ul class="space-y-2">
+                                  @for(item of order.order_items; track item.id){
+                                    <li class="flex justify-between">
+                                      <span>{{ item.quantity }} x {{ item.products?.name | translate }}</span>
+                                      <span class="text-white">${{ (item.price * item.quantity).toFixed(2) }}</span>
+                                    </li>
+                                  }
+                                </ul>
+                              </div>
+                            </div>
+                            <div class="space-y-6">
+                              @if (isFullAdmin()) {
+                                <form [formGroup]="orderManagementForm" (ngSubmit)="saveOrderUpdate(order)">
+                                  <div>
+                                    <label for="status-{{order.id}}" class="block font-semibold text-white mb-2">{{ 'admin.orders.form.updateStatus' | translate }}</label>
+                                    <select id="status-{{order.id}}" formControlName="status" class="w-full bg-brand-navy text-white p-2 rounded">
+                                      @for(status of orderStatuses; track status) {
+                                        <option [value]="status">{{ status | translate:{'scope': 'orderStatuses'} }}</option>
+                                      }
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label for="message-{{order.id}}" class="block font-semibold text-white mb-2">{{ 'admin.orders.form.sendMessage' | translate }}</label>
+                                    <textarea id="message-{{order.id}}" formControlName="message" rows="3" [placeholder]="'admin.orders.form.messagePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                  </div>
+                                  <div class="flex flex-col sm:flex-row sm:justify-end gap-2">
+                                    <button type="button" (click)="cancelEdit()" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-md transition-colors">{{ 'dialog.confirm.cancelButton' | translate }}</button>
+                                    <button type="submit" [disabled]="orderManagementForm.pristine || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md transition-colors disabled:opacity-50 flex items-center justify-center min-w-[150px]">
+                                      @if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'admin.orders.form.saveButton' | translate }}</span> }
+                                    </button>
+                                  </div>
+                                </form>
+                              }
+
+                               <div>
+                                <h4 class="font-semibold text-white mb-2">{{ 'admin.orders.form.messageHistory' | translate }}</h4>
+                                @if(orderMessageHistory().length > 0) {
+                                  <div class="space-y-3 max-h-48 overflow-y-auto bg-brand-navy p-3 rounded">
+                                    @for(msg of orderMessageHistory(); track msg.id) {
+                                      <div class="text-sm">
+                                          <p class="text-gray-400 text-xs">{{ msg.created_at | date:'short' }}</p>
+                                          <p class="whitespace-pre-wrap">{{ msg.content }}</p>
+                                      </div>
+                                    }
+                                  </div>
+                                } @else {
+                                  <p class="text-sm text-gray-400 italic">{{ 'admin.orders.form.noMessagesSent' | translate }}</p>
+                                }
+                               </div>
+
+                            </div>
+                          </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4"><p class="text-sm">{{ 'admin.pagination.summary' | translate: {count: orders().length, total: ordersTotalCount(), type: ('admin.pagination.orders' | translate)} }}</p><div class="flex items-center gap-2"><button (click)="goToPage(ordersPage() - 1)" [disabled]="ordersPage() === 1" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-50 transition">{{ 'common.previous' | translate }}</button><span>{{ 'common.page' | translate }} {{ ordersPage() }} {{ 'common.of' | translate }} {{ ordersTotalPages() }}</span><button (click)="goToPage(ordersPage() + 1)" [disabled]="ordersPage() === ordersTotalPages()" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-50 transition">{{ 'common.next' | translate }}</button></div></div>
+      }
+    }
+</div>

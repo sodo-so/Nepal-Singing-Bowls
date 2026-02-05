@@ -1,0 +1,61 @@
+
+<app-admin-header></app-admin-header>
+
+<div class="bg-brand-dark pt-24 md:pt-28 pb-20 px-2 sm:px-4 text-brand-text min-h-screen">
+  @if (!checkingAuth()) {
+    <div class="container mx-auto">
+      <div class="text-center mb-12">
+        <h1 class="text-5xl font-serif text-white font-bold mb-4">{{ 'admin.dashboard.title' | translate }}</h1>
+        <p class="text-lg text-brand-text max-w-3xl mx-auto">{{ 'admin.dashboard.subtitle' | translate }}</p>
+      </div>
+
+      <!-- TABS -->
+      <div class="mb-8 border-b border-gray-700">
+        <!-- Desktop Tabs -->
+        <div class="hidden md:flex flex-wrap justify-center">
+           @for(section of sections; track section) {
+              <button (click)="setSection(section)" [class]="activeSection() === section ? (section === 'data' ? 'border-red-500 text-red-400' : 'border-brand-purple text-brand-purple') : 'border-transparent text-gray-400'" class="py-3 px-4 md:py-4 md:px-6 font-medium text-sm md:text-base border-b-2 hover:text-white transition whitespace-nowrap">{{ 'admin.tabs.' + section | translate }}</button>
+           }
+        </div>
+        <!-- Mobile Dropdown -->
+        <div class="md:hidden relative">
+          <button (click)="toggleMobileMenu()" class="w-full text-left py-3 px-4 bg-brand-navy rounded-t-md flex justify-between items-center">
+            <span class="text-white font-semibold">{{ 'admin.tabs.' + activeSection() | translate }}</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 text-gray-400 transition-transform" [class.rotate-180]="isMobileMenuOpen()">
+              <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          @if(isMobileMenuOpen()) {
+            <div class="absolute w-full bg-brand-navy rounded-b-md shadow-lg z-10 border-t border-gray-700">
+              @for(section of sections; track section) {
+                <a (click)="setSection(section)" class="block px-4 py-3 text-sm hover:bg-brand-purple hover:text-white" [class]="activeSection() === section ? 'text-brand-purple font-bold' : 'text-gray-300'">
+                  {{ 'admin.tabs.' + section | translate }}
+                </a>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+
+      @switch (activeSection()) {
+        @case ('products') { <app-admin-products></app-admin-products> }
+        @case ('courses') { <app-admin-courses></app-admin-courses> }
+        @case ('testimonials') { <app-admin-testimonials></app-admin-testimonials> }
+        @case ('orders') { <app-admin-orders></app-admin-orders> }
+        @case ('users') { <app-admin-users></app-admin-users> }
+        @case ('siteContent') { <app-admin-site-content></app-admin-site-content> }
+        @case ('contact') { <app-admin-contact></app-admin-contact> }
+        @case ('policies') { <app-admin-policies></app-admin-policies> }
+        @case ('data') { <app-admin-data></app-admin-data> }
+      }
+    </div>
+  } @else {
+    <div class="flex justify-center items-center h-64">
+      <svg class="animate-spin h-10 w-10 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    </div>
+  }
+</div>

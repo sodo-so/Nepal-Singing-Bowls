@@ -1,0 +1,21 @@
+<div class="bg-brand-dark py-20 px-4 text-brand-text">
+  <div class="container mx-auto max-w-4xl">
+     @let policy = (policyContent() | translate);
+    <h1 class="text-4xl md:text-5xl font-serif text-white font-bold mb-8 text-center">{{ policy?.title || ('refund.title' | translate) }}</h1>
+    <div class="space-y-6 bg-brand-navy p-8 rounded-lg">
+      <p>{{ policy?.p1 }}</p>
+
+      <h2 class="text-2xl font-serif text-white font-semibold pt-4">{{ policy?.s1?.title }}</h2>
+      <p>{{ policy?.s1?.p1 }}</p>
+
+      <h2 class="text-2xl font-serif text-white font-semibold pt-4">{{ policy?.s2?.title }}</h2>
+      <p>{{ policy?.s2?.p1 }}</p>
+      
+      <h2 class="text-2xl font-serif text-white font-semibold pt-4">{{ policy?.s3?.title }}</h2>
+      <p>{{ policy?.s3?.p1 }}</p>
+
+      <h2 class="text-2xl font-serif text-white font-semibold pt-4">{{ policy?.s4?.title }}</h2>
+      <p>{{ policy?.s4?.p1 }}</p>
+    </div>
+  </div>
+</div>

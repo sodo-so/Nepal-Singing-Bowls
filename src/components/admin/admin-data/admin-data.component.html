@@ -1,0 +1,95 @@
+
+<div class="bg-brand-navy p-4 sm:p-6 md:p-8 rounded-lg space-y-12">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-3xl font-serif text-white">{{ 'admin.data.title' | translate }}</h2>
+    <p class="mt-2 text-sm text-brand-text">{{ 'admin.data.subtitle' | translate }}</p>
+
+    @if(successMessage()) {
+      <div class="my-4 bg-green-900/50 border border-green-500 text-green-300 px-4 py-3 rounded-md text-sm">{{ successMessage() | translate }}</div>
+    }
+
+    <!-- EXPORT SECTION -->
+    <div class="mt-8 pt-6 border-t border-gray-700">
+      <h3 class="text-2xl font-serif text-white">{{ 'admin.data.exportTitle' | translate }}</h3>
+      <p class="mt-2 text-sm text-brand-text">{{ 'admin.data.exportDesc' | translate }}</p>
+      @if (isFullAdmin()) {
+        <div class="mt-4">
+          <button (click)="exportData()" [disabled]="isExporting()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[150px]">
+            @if(isExporting()){ 
+              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              <span class="ml-2">{{ 'admin.data.exporting' | translate }}</span>
+            } @else { 
+              <span>{{ 'admin.data.exportButton' | translate }}</span> 
+            }
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- IMPORT SECTION -->
+    @if (isFullAdmin()) {
+      <div class="mt-12 pt-6 border-t border-gray-700">
+        <h3 class="text-2xl font-serif text-white">{{ 'admin.data.importTitle' | translate }}</h3>
+        <p class="mt-2 text-sm text-brand-text">{{ 'admin.data.importDesc' | translate }}</p>
+
+        <div class="mt-4 bg-red-900/20 border border-red-500/50 p-4 rounded-lg">
+          <h4 class="font-bold text-red-300">{{ 'admin.data.importWarningTitle' | translate }}</h4>
+          <p class="text-sm text-red-300/80">{{ 'admin.data.importWarningDesc' | translate }}</p>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center gap-4">
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept=".json" class="hidden">
+          <button type="button" (click)="fileInput.click()" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-md">
+            {{ 'admin.data.selectFile' | translate }}
+          </button>
+          @if(selectedFile(); as file) {
+              <span class="text-sm text-gray-300">{{ 'admin.data.fileSelected' | translate: {name: file.name} }}</span>
+          } @else {
+              <span class="text-sm text-gray-400">{{ 'admin.data.noFile' | translate }}</span>
+          }
+        </div>
+        
+        <div class="mt-4">
+          <button (click)="importData()" [disabled]="isImporting() || !selectedFile()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[150px]">
+            @if(isImporting()){ 
+              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 
+              <span class="ml-2">{{ 'admin.data.importing' | translate }}</span>
+            } @else { 
+              <span>{{ 'admin.data.importButton' | translate }}</span> 
+            }
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- AI Service Configuration -->
+    <div class="mt-12 pt-6 border-t border-gray-700">
+      <h3 class="text-2xl font-serif text-white">{{ 'admin.data.aiConfigTitle' | translate }}</h3>
+      <p class="mt-2 text-sm text-brand-text">{{ 'admin.data.aiConfigDesc' | translate }}</p>
+      
+      <div class="mt-4 bg-brand-dark/50 p-4 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="font-semibold text-white">{{ 'admin.data.aiConfigStatusTitle' | translate }}</h4>
+          @if (isGeminiKeySet()) {
+            <p class="text-sm text-green-400">{{ 'admin.data.aiConfigStatusSet' | translate }}</p>
+          } @else {
+            <p class="text-sm text-yellow-400">{{ 'admin.data.aiConfigStatusNotSet' | translate }}</p>
+          }
+        </div>
+        @if (isFullAdmin()) {
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button (click)="openApiKeyDialog()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md text-sm">
+              {{ (isGeminiKeySet() ? 'admin.data.aiConfigUpdateKey' : 'admin.data.aiConfigSetKey') | translate }}
+            </button>
+            @if (isGeminiKeySet()) {
+              <button (click)="clearApiKey()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-md text-sm">
+                {{ 'admin.data.aiConfigClearKey' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

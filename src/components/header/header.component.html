@@ -1,0 +1,131 @@
+<header class="bg-brand-dark/80 backdrop-blur-sm fixed top-0 w-full z-50">
+  <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-2 cursor-pointer" routerLink="/">
+      <svg class="w-8 h-8 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5a6 6 0 0 0-6-6h-1.5a6 6 0 0 0-6 6v1.5a6 6 0 0 0 6 6Z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 1 6-6v-1.5a6 6 0 0 1-6-6h-1.5a6 6 0 0 1-6 6v1.5a6 6 0 0 1 6 6Z" />
+      </svg>
+      <span class="text-xl font-semibold text-white font-serif">{{ 'header.title' | translate }}</span>
+    </div>
+
+    <div class="hidden md:flex items-center space-x-8">
+      @for(link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="text-brand-off-white hover:text-brand-purple transition-colors duration-300 cursor-pointer">{{ link.labelKey | translate }}</a>
+      }
+      @if (canViewAdminPanel()) {
+        <a routerLink="/admin" class="text-brand-gold hover:text-yellow-400 transition-colors duration-300 cursor-pointer font-semibold">
+          {{ 'header.nav.admin' | translate }}
+          @if(isViewer()) {
+            <span class="text-xs font-normal text-gray-400 ml-1">{{ 'common.viewOnly' | translate }}</span>
+          }
+        </a>
+      }
+    </div>
+
+    <div class="hidden md:flex items-center space-x-5">
+      <div class="relative">
+        <button routerLink="/cart" class="text-brand-off-white hover:text-brand-purple cursor-pointer relative">
+          <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c.51 0 .962-.343 1.087-.835l1.821-6.831a1.5 1.5 0 0 0-1.087-1.835H4.818M15 18a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
+          </svg>
+          @if (cartCount() > 0) {
+            <span class="absolute -top-2 -right-2 bg-brand-gold text-brand-dark text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+              {{ cartCount() }}
+            </span>
+          }
+        </button>
+      </div>
+
+      <!-- User Menu / Login Button -->
+      <div class="relative">
+        @if (user()) {
+          <button (click)="toggleUserMenu()" class="text-brand-off-white hover:text-brand-purple cursor-pointer relative">
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+            </svg>
+            @if (unreadMessageCount() > 0) {
+              <span class="absolute -top-2 -right-3 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-brand-dark">
+                {{ unreadMessageCount() }}
+              </span>
+            }
+          </button>
+          @if (isUserMenuOpen()) {
+            <div class="absolute right-0 mt-2 w-48 bg-brand-navy rounded-md shadow-lg py-1 z-50" (mouseleave)="isUserMenuOpen.set(false)">
+              <a routerLink="/purchases" (click)="isUserMenuOpen.set(false)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ 'header.nav.purchases' | translate }}</a>
+              <a routerLink="/messages" (click)="isUserMenuOpen.set(false)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ 'header.nav.messages' | translate }}</a>
+              <a (click)="signOut()" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ 'header.logout' | translate }}</a>
+            </div>
+          }
+        } @else {
+           <button (click)="openLoginDialog('login')" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors duration-300">
+             {{ 'header.loginOrRegister' | translate }}
+           </button>
+        }
+      </div>
+
+      <div class="relative">
+        <button (click)="toggleLangMenu()" class="text-brand-off-white hover:text-brand-purple">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3.75h.008v.008H12v-.008ZM12 3.75c-5.116 0-9.25 4.134-9.25 9.25s4.134 9.25 9.25 9.25 9.25-4.134 9.25-9.25S17.116 3.75 12 3.75Z" />
+          </svg>
+        </button>
+        @if(isLangMenuOpen()) {
+          <div class="absolute right-0 mt-2 w-48 bg-brand-navy rounded-md shadow-lg py-1 z-50" (mouseleave)="isLangMenuOpen.set(false)">
+            @for(lang of languages(); track lang.code) {
+              <a (click)="changeLanguage(lang.code)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ lang.label }}</a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    
+    <div class="md:hidden flex items-center space-x-4">
+        <div class="relative">
+            <button (click)="toggleLangMenu()" class="text-white hover:text-brand-purple">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3.75h.008v.008H12v-.008ZM12 3.75c-5.116 0-9.25 4.134-9.25 9.25s4.134 9.25 9.25 9.25 9.25-4.134 9.25-9.25S17.116 3.75 12 3.75Z" /></svg>
+            </button>
+            @if(isLangMenuOpen()) {
+                <div class="absolute right-0 mt-2 w-48 bg-brand-navy rounded-md shadow-lg py-1 z-50" (mouseleave)="isLangMenuOpen.set(false)">
+                    @for(lang of languages(); track lang.code) {
+                    <a (click)="changeLanguage(lang.code)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ lang.label }}</a>
+                    }
+                </div>
+            }
+        </div>
+        <button (click)="toggleMenu()">
+            <svg class="w-6 h-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+    </div>
+  </nav>
+
+  @if(isMenuOpen()) {
+    <div class="md:hidden bg-brand-navy">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col items-center">
+            @for(link of navLinks; track link.path) {
+              <a [routerLink]="link.path" (click)="closeMenu()" class="text-brand-off-white hover:text-brand-purple block px-3 py-2 rounded-md text-base font-medium cursor-pointer">{{ link.labelKey | translate }}</a>
+            }
+            @if (canViewAdminPanel()) {
+              <a routerLink="/admin" (click)="closeMenu()" class="text-brand-gold hover:text-yellow-400 block px-3 py-2 rounded-md text-base font-medium cursor-pointer">
+                {{ 'header.nav.admin' | translate }}
+                @if(isViewer()) {
+                  <span class="text-xs font-normal text-gray-400 ml-1">{{ 'common.viewOnly' | translate }}</span>
+                }
+              </a>
+            }
+             @if (user()) {
+                <a routerLink="/purchases" (click)="closeMenu()" class="text-brand-off-white hover:text-brand-purple block px-3 py-2 rounded-md text-base font-medium cursor-pointer">{{ 'header.nav.purchases' | translate }}</a>
+                <a routerLink="/messages" (click)="closeMenu()" class="text-brand-off-white hover:text-brand-purple block px-3 py-2 rounded-md text-base font-medium cursor-pointer">{{ 'header.nav.messages' | translate }}</a>
+                <button (click)="signOut()" class="mt-4 w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-md transition-colors duration-300">
+                    {{ 'header.logout' | translate }}
+                </button>
+             } @else {
+                <button (click)="openLoginDialog('login')" class="mt-4 w-full bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors duration-300">
+                  {{ 'header.loginOrRegister' | translate }}
+                </button>
+             }
+        </div>
+    </div>
+  }
+</header>

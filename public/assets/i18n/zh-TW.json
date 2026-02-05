@@ -1,0 +1,583 @@
+
+{
+    "header": {
+        "title": "尼泊爾頌缽",
+        "nav": {
+            "home": "首頁",
+            "shop": "商店",
+            "courses": "課程",
+            "about": "我們的故事",
+            "contact": "聯絡我們",
+            "admin": "管理",
+            "purchases": "我的購買",
+            "messages": "我的訊息"
+        },
+        "login": "登入",
+        "register": "註冊",
+        "loginOrRegister": "登入 / 註冊",
+        "logout": "登出"
+    },
+    "hero": {
+        "exploreButton": "探索我們的收藏",
+        "alt": "寧靜的風景與一個頌缽，代表療癒的和諧。",
+        "defaultTitle": "尼泊爾的療癒諧音",
+        "defaultSubtitle": "透過頌缽的古老傳統及其在冥想和聲音治療中的深遠作用，發現內在的平靜。"
+    },
+    "products": {
+        "title": "我們的正宗頌缽收藏",
+        "subtitle": "探索我們手工錘打的頌缽的工藝和精神意義，每一個都有獨特的聲音和療癒的共鳴。",
+        "loading": "正在加載正宗頌缽...",
+        "filterBy": "篩選：",
+        "filter": {
+            "all": "全部",
+            "bowls": "頌缽",
+            "accessories": "配件"
+        },
+        "searchPlaceholder": "搜尋頌缽或配件...",
+        "noResults": {
+            "title": "找不到產品",
+            "subtitle": "請嘗試調整您的搜尋或類別篩選。"
+        },
+        "card": {
+            "addToCart": "加入購物車",
+            "added": "已加入！"
+        },
+        "error": {
+            "title": "無法加載產品",
+            "subtitle": "連接數據庫時發生錯誤。請稍後再試。"
+        }
+    },
+    "courses": {
+        "title": "聲音療癒課程與工作坊",
+        "subtitle": "深化您的練習，並向大師級從業者學習聲音療癒的藝術。",
+        "loading": "正在加載課程...",
+        "searchPlaceholder": "搜尋課程或導師...",
+        "noResults": {
+            "title": "找不到課程",
+            "subtitle": "我們找不到符合您搜尋的任何課程。"
+        },
+        "card": {
+            "instructor": "導師",
+            "duration": "時長"
+        },
+        "booking": {
+            "title": "預訂與價格",
+            "subtitle": "我們提供線上和實體工作坊以滿足您的需求。請聯繫我們預訂您的位置或進行任何查詢。",
+            "online": {
+                "title": "線上工作坊",
+                "description": "在家中舒適地參加我們的即時互動工作坊。所有課程都會錄製供日後觀看。"
+            },
+            "inPerson": {
+                "title": "實體工作坊",
+                "description": "在我們位於尼泊爾加德滿都的寧靜工作室親身體驗聲音療癒的力量。讓自己沉浸在傳統之中。"
+            },
+            "button": "查詢預訂"
+        },
+        "error": {
+            "title": "無法加載課程",
+            "subtitle": "連接數據庫時發生錯誤。請稍後再試。"
+        }
+    },
+    "testimonials": {
+        "title": "聽聽我們社群的聲音",
+        "subtitle": "了解聲音療癒的古老藝術如何為他人帶來和平與和諧。",
+        "loading": "正在加載見證...",
+        "error": {
+            "title": "無法加載見證",
+            "subtitle": "檢索我們社群的故事時出現問題。請稍後再回來查看。"
+        }
+    },
+    "contact": {
+        "title": "聯絡我們",
+        "subtitle": "我們很樂意聽取您的意見。如有任何問題、反饋或查詢，請隨時與我們聯繫。",
+        "form": {
+            "title": "發送訊息",
+            "name": "姓名",
+            "email": "電子郵件地址",
+            "subject": "主旨",
+            "message": "訊息",
+            "button": "發送訊息",
+            "submitting": "發送中...",
+            "success": "訊息發送成功！",
+            "error": "訊息發送失敗。請重試。",
+            "loginRequired": "您必須登入才能發送訊息。"
+        },
+        "direct": {
+            "title": "直接聯繫我們",
+            "email": "電子郵件",
+            "phone": "電話",
+            "location": "地點"
+        }
+    },
+    "login": {
+        "login": {
+            "title": "歡迎回來",
+            "subtitle": "登入以存取您的課程預訂和訂單歷史。"
+        },
+        "register": {
+            "title": "加入我們的社群",
+            "subtitle": "創建一個帳戶開始您的旅程。"
+        },
+        "tabs": {
+            "login": "登入",
+            "register": "註冊"
+        },
+        "form": {
+            "email": "電子郵件地址",
+            "emailPlaceholder": "you@example.com",
+            "password": "密碼",
+            "passwordPlaceholder": "••••••••",
+            "forgotPassword": "忘記密碼？",
+            "loginButton": "登入",
+            "fullName": "全名",
+            "fullNamePlaceholder": "輸入您的全名",
+            "createAccountButton": "創建帳戶"
+        },
+        "continueWith": "或繼續使用",
+        "googleButton": "使用 Google 繼續"
+    },
+    "cart": {
+        "title": "您的購物車",
+        "remove": "移除",
+        "summary": {
+            "title": "訂單摘要",
+            "subtotal": "小計",
+            "shippingNote": "運費和稅金將在結帳時計算。",
+            "checkoutButton": "前往結帳"
+        },
+        "empty": {
+            "title": "您的購物車是空的",
+            "subtitle": "看來您尚未將任何商品加入購物車。",
+            "button": "繼續購物"
+        }
+    },
+    "checkout": {
+        "title": "結帳",
+        "shipping": {
+            "title": "運送資訊",
+            "email": "電子郵件地址",
+            "fullName": "全名",
+            "address": "地址",
+            "city": "城市",
+            "country": "國家",
+            "zip": "郵遞區號"
+        },
+        "summary": {
+            "title": "訂單摘要",
+            "total": "總計",
+            "placeOrderButton": "下訂單"
+        },
+        "success": {
+            "title": "感謝您的訂購！",
+            "subtitle": "您的療癒與和諧之旅已經開始。一封確認電子郵件已發送給您。",
+            "button": "返回首頁"
+        }
+    },
+    "purchases": {
+        "title": "我的購買",
+        "loading": "正在加載購買記錄...",
+        "order": "訂單",
+        "date": "日期",
+        "total": "總計",
+        "status": "狀態",
+        "shippingTo": "運送到",
+        "items": "品項",
+        "empty": {
+            "title": "沒有購買記錄",
+            "subtitle": "您尚未下任何訂單。當您下單後，它們會出現在這裡。",
+            "button": "開始購物"
+        },
+        "error": {
+            "title": "無法加載購買記錄",
+            "subtitle": "檢索您的訂單時出現問題。請稍後再試。"
+        },
+        "productDeleted": "[產品已下架]",
+        "deletedProductAlt": "已刪除的產品圖片"
+    },
+    "messages": {
+        "title": "我的訊息",
+        "loading": "正在加載訊息...",
+        "regardingOrder": "關於訂單",
+        "empty": {
+            "title": "沒有訊息",
+            "subtitle": "您沒有來自管理員的訊息。"
+        },
+        "error": {
+            "title": "無法加載訊息",
+            "subtitle": "檢索您的訊息時發生問題。請稍後再試。"
+        }
+    },
+    "admin": {
+        "header": {
+            "viewSite": "查看網站",
+            "welcome": "歡迎, {{email}}"
+        },
+        "dashboard": {
+            "title": "管理儀表板",
+            "subtitle": "管理您網站的內容。"
+        },
+        "loading": "正在加載內容...",
+        "submitting": "正在提交...",
+        "error": "發生錯誤。請檢查控制台並重試。",
+        "tabs": {
+            "products": "產品",
+            "courses": "課程",
+            "testimonials": "見證",
+            "orders": "訂單",
+            "siteContent": "網站內容",
+            "policies": "政策",
+            "users": "用戶",
+            "contact": "聯絡資訊",
+            "data": "數據管理"
+        },
+        "form": {
+            "uploadImage": "上傳圖片",
+            "generateWithAI": "使用 AI 生成",
+            "generateMissingThumbnails": "生成缺失的縮圖",
+            "imageUploading": "上傳中...",
+            "imageGenerating": "生成中...",
+            "imagePreview": "圖片",
+            "imageError": "圖片操作失敗。請重試。",
+            "processing": "處理中...",
+            "deleting": "刪除中...",
+            "deleteSelected": "刪除所選 ({{count}})",
+            "noImageUploaded": "未上傳圖片",
+            "tryAgain": "再試一次",
+            "translationsTitle": "翻譯",
+            "translating": "翻譯中...",
+            "autoTranslate": "自動翻譯",
+            "translateFrom": "從以下語言翻譯:",
+            "lang": {
+                "en": "英語",
+                "zhTW": "繁體中文 (zh-TW)",
+                "ne": "尼泊爾語 (ne)"
+            },
+            "titlePlaceholder": "標題 ({{lang}})",
+            "descriptionPlaceholder": "描述 ({{lang}})",
+            "notePlaceholder": "備註 ({{lang}})",
+            "contentPlaceholder": "內容 ({{lang}})",
+            "uploadNewImage": "上傳新圖片",
+            "aiPrompt": "AI 生成提示詞附加內容",
+            "aspectRatio": "(建議比例: {{ratio}}，例如 1536x864px)"
+        },
+        "table": {
+            "image": "圖片",
+            "title": "標題",
+            "instructor": "導師",
+            "price": "價格",
+            "actions": "操作",
+            "course": "課程",
+            "name": "名稱",
+            "category": "類別",
+            "product": "產品",
+            "author": "作者",
+            "content": "內容",
+            "rating": "評分",
+            "testimonial": "見證"
+        },
+        "pagination": {
+            "showing": "顯示",
+            "products": "個產品",
+            "courses": "個課程",
+            "testimonials": "個見證",
+            "orders": "筆訂單",
+            "summary": "顯示 {{total}} {{type}} 中的 {{count}} 個"
+        },
+        "products": {
+            "title": "管理產品",
+            "addNew": "新增產品",
+            "createTitle": "創建產品",
+            "editTitle": "編輯產品",
+            "detailsTitle": "詳情",
+            "form": {
+                "price": "價格",
+                "category": "類別",
+                "diameter": "直徑",
+                "diameterPlaceholder": "例如：7英寸",
+                "categoryBowl": "頌缽",
+                "categoryAccessory": "配件"
+            }
+        },
+        "courses": {
+            "title": "管理課程",
+            "addNew": "新增課程",
+            "createTitle": "創建課程",
+            "editTitle": "編輯課程",
+            "detailsTitle": "課程詳情",
+            "form": {
+                "instructor": "導師",
+                "instructorPlaceholder": "導師姓名",
+                "duration": "時長",
+                "durationPlaceholder": "例如：4週",
+                "price": "價格"
+            }
+        },
+        "testimonials": {
+            "title": "管理見證",
+            "addNew": "新增見證",
+            "createTitle": "創建見證",
+            "editTitle": "編輯見證",
+            "detailsTitle": "詳情",
+            "form": {
+                "authorName": "作者姓名",
+                "authorNamePlaceholder": "作者姓名",
+                "authorLocation": "作者地點",
+                "authorLocationPlaceholder": "例如：瑜伽導師，美國",
+                "rating": "評分"
+            }
+        },
+        "orders": {
+            "title": "管理訂單",
+            "table": {
+                "orderId": "訂單ID",
+                "customer": "顧客",
+                "date": "日期",
+                "total": "總計",
+                "status": "狀態",
+                "actions": "操作"
+            },
+            "form": {
+                "title": "管理訂單",
+                "customerDetails": "顧客詳情",
+                "customerName": "姓名",
+                "customerEmail": "電子郵件",
+                "customerLocale": "地區",
+                "shippingInfo": "運送資訊",
+                "items": "訂單品項",
+                "updateStatus": "更新狀態",
+                "sendMessage": "發送訊息給用戶",
+                "messagePlaceholder": "輸入關於此訂單的訊息給用戶...",
+                "saveButton": "保存並發送訊息",
+                "messageHistory": "訊息記錄",
+                "noMessagesSent": "尚未為此訂單發送任何訊息。"
+            }
+        },
+        "users": {
+            "title": "管理用戶和訊息",
+            "selectUserPrompt": "選擇一位用戶以查看其訊息。",
+            "noUsers": "找不到用戶。",
+            "messageHistoryTitle": "的訊息記錄",
+            "form": {
+                "sendMessage": "發送訊息",
+                "messagePlaceholder": "輸入您的訊息...",
+                "sendButton": "發送",
+                "sending": "發送中..."
+            },
+            "role": "角色",
+            "roles": {
+                "user": "用戶",
+                "viewer": "唯讀管理員",
+                "admin": "完整管理員"
+            }
+        },
+        "siteContent": {
+            "title": "管理網站內容",
+            "hero": {
+                "title": "首頁主圖",
+                "imageTitle": "主圖圖片",
+                "textTitle": "主圖文字",
+                "imagePlaceholder": "例如：寧靜的喜馬拉雅山脈，神秘的霧氣"
+            },
+            "story": {
+                "title": "我們的故事頁面",
+                "textTitle": "「我們的故事」頁面文字",
+                "originsImageTitle": "起源圖片",
+                "originsImagePlaceholder": "例如：古老的工作室，喜馬拉雅工匠",
+                "sevenMetalsImageTitle": "七金屬圖片",
+                "sevenMetalsImagePlaceholder": "例如：發光合金的特寫，行星符號"
+            },
+            "social": {
+                "title": "社交媒體連結",
+                "footerTitle": "頁腳社交連結",
+                "twitterUrl": "Twitter/X 網址",
+                "facebookUrl": "Facebook 網址",
+                "instagramUrl": "Instagram 網址"
+            },
+            "form": {
+                "saveText": "儲存文字",
+                "saveLinks": "儲存連結",
+                "pageTitle": "頁面標題",
+                "pageSubtitle": "頁面副標題",
+                "originsTitle": "起源標題",
+                "originsContent": "起源內容",
+                "sevenMetalsTitle": "七金屬標題",
+                "sevenMetalsContent": "七金屬內容",
+                "quote": "引言",
+                "quoteAuthor": "引言作者"
+            }
+        },
+        "contact": {
+            "title": "管理聯絡資訊",
+            "subtitle": "更新您網站上顯示的聯絡資訊。",
+            "saveButton": "儲存聯絡資訊",
+            "line1": "(第一行)",
+            "line2": "(第二行)"
+        },
+        "policies": {
+            "title": "管理政策",
+            "privacyTitle": "隱私政策",
+            "refundTitle": "退款政策",
+            "termsTitle": "服務條款",
+            "contentTitle": "內容",
+            "saveAllButton": "儲存所有政策",
+            "form": {
+                "titlePlaceholder": "標題",
+                "introParagraphPlaceholder": "介紹段落",
+                "sectionTitlePlaceholder": "第 {{i}} 節標題",
+                "sectionParagraphPlaceholder": "第 {{i}} 節第 {{p}} 段",
+                "listItemPlaceholder": "列表項 {{i}}",
+                "effectiveDatePlaceholder": "生效日期"
+            }
+        },
+        "data": {
+            "title": "數據管理",
+            "subtitle": "匯出或匯入所有應用程式資料的完整備份。",
+            "exportTitle": "匯出完整備份",
+            "exportDesc": "下載所有應用程式資料的 JSON 備份，包括產品、課程、使用者、訂單和網站內容。此檔案可用於遷移或還原。",
+            "exportButton": "匯出所有數據",
+            "importTitle": "匯入完整備份",
+            "importDesc": "上傳一個 JSON 檔案（先前從此系統匯出的）以完全還原資料庫。",
+            "importWarningTitle": "嚴重警告",
+            "importWarningDesc": "這是一個極具破壞性的操作。匯入將清除所有目前的應用程式資料—包括使用者、訂單、產品和內容—並用備份檔案中的資料替換。此操作無法復原。此功能主要用於遷移，如果備份中的使用者帳戶不存在於此系統的驗證記錄中，則可能會失敗。",
+            "importButton": "匯入數據",
+            "selectFile": "選擇 JSON 檔案",
+            "fileSelected": "已選擇檔案：{{name}}",
+            "noFile": "未選擇檔案。",
+            "importSuccess": "數據匯入成功！頁面現在將重新載入。",
+            "exporting": "正在匯出...",
+            "importing": "正在匯入...",
+            "aiConfigTitle": "AI 服務設定",
+            "aiConfigDesc": "管理用於自動翻譯和圖片生成的 Google Gemini API 金鑰。",
+            "aiConfigStatusTitle": "Gemini API 金鑰狀態",
+            "aiConfigStatusSet": "API 金鑰已設定並配置完成。",
+            "aiConfigStatusNotSet": "API 金鑰未設定。AI 功能已停用。",
+            "aiConfigUpdateKey": "更新金鑰",
+            "aiConfigSetKey": "設定金鑰",
+            "aiConfigClearKey": "清除金鑰"
+        }
+    },
+    "dialog": {
+        "confirm": {
+            "title": "確認操作",
+            "cancelButton": "取消",
+            "confirmButton": "確認",
+            "messages": {
+                "deleteProduct": "您確定要刪除此產品嗎？",
+                "deleteCourse": "您確定要刪除此課程嗎？",
+                "deleteTestimonial": "您確定要刪除此見證嗎？",
+                "deleteOrder": "您確定要永久刪除此訂單嗎？此操作無法復原。",
+                "deleteSelectedItems": "您確定要刪除 {{count}} 個選定的項目嗎？",
+                "importData": "您確定要繼續嗎？這將清除所有應用程式資料（使用者、訂單、產品等）並用備份檔案中的資料替換。此操作無法復原。"
+            }
+        },
+        "error": {
+            "title": "錯誤",
+            "closeButton": "關閉"
+        },
+        "gemini": {
+            "title": "設定 Gemini API 金鑰",
+            "description": "若要使用自動翻譯和圖片生成等 AI 功能，請提供您的 Google Gemini API 金鑰。",
+            "apiKeyLabel": "API 金鑰",
+            "apiKeyPlaceholder": "輸入您的 API 金鑰",
+            "saveButton": "儲存金鑰"
+        }
+    },
+    "orderStatuses": {
+        "Pending": "待處理",
+        "Processing": "處理中",
+        "Shipped": "已出貨",
+        "Delivered": "已送達",
+        "Cancelled": "已取消"
+    },
+    "footer": {
+        "title": "尼泊爾頌缽",
+        "subtitle": "將喜馬拉雅的真實聲音帶回家。",
+        "quickLinks": {
+            "title": "快速連結",
+            "ourStory": "我們的故事",
+            "shopAll": "所有商品",
+            "contact": "聯絡我們"
+        },
+        "legal": {
+            "title": "法律資訊",
+            "privacy": "隱私政策",
+            "refund": "退款政策",
+            "terms": "服務條款"
+        },
+        "subscribe": {
+            "title": "訂閱",
+            "subtitle": "獲取我們的新品、優惠和新聞通知。",
+            "placeholder": "您的電子郵件",
+            "button": "註冊"
+        },
+        "copyright": "© 2024 尼泊爾頌缽。版權所有。",
+        "social": {
+            "twitter": "Twitter",
+            "facebook": "Facebook",
+            "instagram": "Instagram"
+        }
+    },
+    "setup": {
+        "title": "初始設定",
+        "subtitle": "創建第一個管理員帳戶以管理您的網站。",
+        "form": {
+            "fullName": "全名",
+            "fullNamePlaceholder": "輸入您的全名",
+            "email": "電子郵件地址",
+            "emailPlaceholder": "you@example.com",
+            "password": "密碼",
+            "passwordPlaceholder": "•••••••• (最少8個字符)",
+            "createButton": "創建管理員帳戶"
+        }
+    },
+    "common": {
+        "save": "儲存",
+        "cancel": "取消",
+        "edit": "編輯",
+        "delete": "刪除",
+        "manage": "管理",
+        "processing": "處理中...",
+        "deleting": "刪除中...",
+        "previous": "上一頁",
+        "next": "下一頁",
+        "page": "頁",
+        "of": "之",
+        "goBack": "返回",
+        "collapse": "收合",
+        "viewOnly": "(唯讀)"
+    },
+    "errors": {
+        "unexpected": "發生意外錯誤。請稍後再試。",
+        "saveFailed": "儲存失敗。請重試。",
+        "deleteFailed": "刪除失敗。請重試。",
+        "loginRequired": "您必須登入才能執行此操作。",
+        "invalidCredentials": "電子郵件或密碼無效。請重試。",
+        "serverConfig": "發生伺服器配置錯誤。請聯繫支援人員。",
+        "registrationSuccess": "註冊成功！請檢查您的電子郵件以取得確認連結來啟用您的帳戶。",
+        "emailExists": "此電子郵件已存在一個帳戶。",
+        "invalidEmail": "您輸入的電子郵件地址無效。請檢查後重試。",
+        "googleSignInFailed": "Google 登入時發生意外錯誤。請重試。",
+        "placeOrderFailed": "下訂單時發生問題。請重試。",
+        "setupUnexpected": "設定過程中發生意外錯誤。",
+        "setupEmailExists": "此電子郵件已註冊。如果您是管理員，請登入。",
+        "setupWeakPassword": "密碼太弱。請使用更強的密碼。",
+        "translationNoSourceText": "沒有 {{lang}} 的來源文字可供翻譯。",
+        "translationFailed": "自動翻譯失敗。",
+        "imageUploadFailed": "圖片上傳失敗。",
+        "titleRequired": "AI 生成需要標題。",
+        "imageGenerationNoImage": "AI 未生成任何圖片。",
+        "batchThumbnailStart": "開始中...",
+        "batchThumbnailProgress": "正在處理 {{total}} 個中的第 {{processed}} 個...",
+        "batchThumbnailComplete": "完成！已生成 {{count}} 個縮圖。",
+        "batchThumbnailFailed": "無法為以下項目生成縮圖：{{items}}。",
+        "batchThumbnailGenericFail": "處理 {{processedCount}} 個縮圖後失敗。錯誤：{{message}}",
+        "malformedJsonResponse": "從 AI 服務收到格式錯誤的 JSON。",
+        "supabaseUpdateFailed": "一個或多個資料庫更新失敗。",
+        "invalidImageUrlString": "提供了無效的圖片 URL：不是有效的字串。",
+        "invalidImageUrlFormat": "提供了無效的圖片 URL：{{url}}",
+        "fetchImageFailed": "無法取得現有圖片以生成縮圖。",
+        "invalidBackupFile": "備份檔案無效：缺少或無效的資料表 '{{table}}' 資料。",
+        "signupNoUser": "註冊過程已完成，但未返回用戶。",
+        "promoteAdminFailed": "無法將用戶提升為管理員。"
+    }
+}

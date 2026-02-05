@@ -1,0 +1,52 @@
+<div class="bg-brand-dark py-20 px-4 text-brand-text min-h-[60vh]">
+  <div class="container mx-auto max-w-2xl">
+    <h1 class="text-4xl md:text-5xl font-serif text-white font-bold mb-8 text-center">{{ 'messages.title' | translate }}</h1>
+    
+    @switch (status()) {
+      @case ('checking-auth') {
+        <div class="flex flex-col justify-center items-center h-64 space-y-4">
+          <svg class="animate-spin h-10 w-10 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+      }
+      @case ('loading') {
+        <div class="flex flex-col justify-center items-center h-64 space-y-4">
+          <svg class="animate-spin h-10 w-10 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="text-lg text-brand-text">{{ 'messages.loading' | translate }}</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="text-center text-red-400 bg-red-900/30 p-8 rounded-lg">
+          <h2 class="text-2xl font-serif text-white mb-2">{{ 'messages.error.title' | translate }}</h2>
+          <p>{{ 'messages.error.subtitle' | translate }}</p>
+        </div>
+      }
+      @case ('empty') {
+        <div class="text-center bg-brand-navy p-12 rounded-lg">
+          <h2 class="text-2xl font-serif text-white mb-4">{{ 'messages.empty.title' | translate }}</h2>
+          <p class="text-brand-text mb-6">{{ 'messages.empty.subtitle' | translate }}</p>
+        </div>
+      }
+      @case ('success') {
+        <div class="space-y-6">
+          @for (message of messages(); track message.id) {
+            <div class="bg-brand-navy p-5 rounded-lg border-l-4" [class]="message.is_read ? 'border-gray-700' : 'border-brand-purple'">
+              <div class="flex justify-between items-baseline mb-2">
+                @if (message.order_id) {
+                  <p class="text-sm font-semibold text-gray-300">{{ 'messages.regardingOrder' | translate }} #{{message.order_id}}</p>
+                }
+                <p class="text-xs text-gray-400">{{ message.created_at | date:'medium' }}</p>
+              </div>
+              <p class="text-white whitespace-pre-wrap">{{ message.content }}</p>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

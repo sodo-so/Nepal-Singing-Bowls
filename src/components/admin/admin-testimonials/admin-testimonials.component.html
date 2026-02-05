@@ -1,0 +1,233 @@
+
+
+<div class="bg-brand-navy rounded-lg">
+    @switch (status()) {
+      @case ('loading') { <p class="text-center p-8">{{ 'admin.loading' | translate }}</p> }
+      @case ('error') {
+        <div class="text-center text-red-400 p-8 bg-red-900/30 rounded-lg">
+          <p class="font-bold">{{ 'admin.error' | translate }}</p>
+          @if(errorMessage()) {
+              <p class="text-sm mt-2 font-mono bg-brand-dark p-2 rounded">{{ errorMessage() }}</p>
+          }
+          <button (click)="loadTestimonials()" class="mt-4 bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors">{{ 'admin.form.tryAgain' | translate }}</button>
+        </div>
+      }
+      @case ('success') {
+        <div class="flex flex-wrap justify-between items-center gap-4 p-4 border-b border-gray-700/50">
+          <h2 class="text-3xl font-serif text-white">{{ 'admin.testimonials.title' | translate }}</h2>
+          @if (isFullAdmin()) {
+            <div class="flex flex-wrap items-center justify-start md:justify-end gap-2">
+              @if(selectedTestimonialIds().length > 0) {
+                <button (click)="deleteSelected()" [disabled]="isSubmitting()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-md transition-colors text-sm disabled:opacity-50">
+                  @if(isSubmitting()) { <span>{{ 'common.deleting' | translate }}</span> }
+                  @else { <span>{{ 'admin.form.deleteSelected' | translate: { count: selectedTestimonialIds().length } }}</span> }
+                </button>
+              }
+              <button (click)="addNewTestimonial()" [disabled]="isSubmitting()" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors text-sm disabled:opacity-50">{{ 'admin.testimonials.addNew' | translate }}</button>
+            </div>
+          }
+        </div>
+
+        <div class="p-4">
+            
+            @if (editingTestimonial() && !editingTestimonial()?.id) {
+                <form [formGroup]="testimonialForm" (ngSubmit)="saveTestimonial()" id="add-testimonial-form" class="bg-brand-dark p-4 sm:p-6 rounded-lg my-4 border border-brand-purple/50">
+                    <h3 class="text-xl font-serif text-white">{{ 'admin.testimonials.createTitle' | translate }}</h3>
+                    <div class="mt-6 space-y-6">
+                        @if(translationError()) { <div class="my-4 bg-red-900/50 border border-red-500 text-red-300 px-4 py-3 rounded-md text-sm">{{ translationError() }}</div> }
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                            <div class="space-y-4">
+                                <h4 class="text-lg font-semibold text-white border-b border-gray-700 pb-2 mb-2">{{ 'admin.testimonials.detailsTitle' | translate }}</h4>
+                                <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorName' | translate }}</label><input formControlName="author_name" [placeholder]="'admin.testimonials.form.authorNamePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorLocation' | translate }}</label><input formControlName="author_location" [placeholder]="'admin.testimonials.form.authorLocationPlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.rating' | translate }}</label><input type="number" formControlName="rating" min="1" max="5" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-2">
+                                    <h4 class="text-lg font-semibold text-white">{{ 'admin.form.translationsTitle' | translate }}</h4>
+                                    @if (isFullAdmin()) {
+                                      <div class="relative">
+                                          <button type="button" (click)="isTranslateMenuOpen.set(!isTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                              @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                                          </button>
+                                          @if(isTranslateMenuOpen()){
+                                          <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isTranslateMenuOpen.set(false)">
+                                            <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                            @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                              <a (click)="autoTranslate(testimonialForm, ['content'], sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                            }
+                                          </div>
+                                          }
+                                      </div>
+                                    }
+                                </div>
+                                <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.en' | translate }}</h5><textarea formControlName="content_en" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.en' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.zhTW' | translate }}</h5><textarea formControlName="content_zh_tw" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.zhTW' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.ne' | translate }}</h5><textarea formControlName="content_ne" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.ne' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                            </div>
+                        </div>
+                    </div>
+                    @if (isFullAdmin()) {
+                      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-6 mt-6 border-t border-gray-700">
+                          <button type="button" (click)="cancelEdit()" class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded">{{ 'common.cancel' | translate }}</button>
+                          <button type="submit" [disabled]="testimonialForm.invalid || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded disabled:bg-gray-500 flex items-center justify-center min-w-[80px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'common.save' | translate }}</span> }</button>
+                      </div>
+                    }
+                </form>
+            }
+      
+            <!-- DESKTOP TABLE VIEW -->
+            <div class="overflow-x-auto hidden lg:block">
+              <table class="w-full min-w-[700px] text-left">
+                <thead><tr class="border-b border-gray-700"><th class="p-3 w-4"><input type="checkbox" (change)="toggleSelectAll()" [checked]="areAllSelected()" class="bg-brand-dark rounded border-gray-500 text-brand-purple focus:ring-brand-purple"></th><th class="p-3">{{ 'admin.table.author' | translate }}</th><th class="p-3">{{ 'admin.table.content' | translate }}</th><th class="p-3">{{ 'admin.table.rating' | translate }}</th><th class="p-3">{{ 'admin.table.actions' | translate }}</th></tr></thead>
+                <tbody>
+                  @for (testimonial of testimonials(); track testimonial.id) {
+                    <tr class="border-b border-gray-800">
+                      <td class="p-3"><input type="checkbox" (change)="toggleSelection(testimonial.id!)" [checked]="selectedTestimonialIds().includes(testimonial.id!)" class="bg-brand-dark rounded border-gray-500 text-brand-purple focus:ring-brand-purple"></td>
+                      <td class="p-3 text-white"><a (click)="editTestimonial(testimonial)" class="cursor-pointer hover:underline">{{ testimonial.author_name }}</a></td>
+                      <td class="p-3 text-sm italic">"{{ (testimonial.content | translate) | slice:0:100 }}..."</td>
+                      <td class="p-3 text-brand-gold">{{ testimonial.rating }} / 5</td>
+                      <td class="p-3 space-x-2">
+                        <button (click)="editTestimonial(testimonial)" [disabled]="isSubmitting()" class="text-blue-400 hover:underline disabled:opacity-50">{{ 'common.edit' | translate }}</button>
+                        @if (isFullAdmin()) {
+                          <button (click)="deleteTestimonial(testimonial.id)" [disabled]="isSubmitting()" class="text-red-400 hover:underline disabled:opacity-50">{{ 'common.delete' | translate }}</button>
+                        }
+                      </td>
+                    </tr>
+                    @if (editingTestimonial()?.id === testimonial.id) {
+                      <tr>
+                        <td colspan="5" class="p-0">
+                          <form [formGroup]="testimonialForm" (ngSubmit)="saveTestimonial()" id="edit-testimonial-form-{{testimonial.id}}" class="bg-brand-dark p-4 sm:p-6 rounded-lg my-2 border-2 border-brand-purple">
+                               <h3 class="text-xl font-serif text-white">{{ 'admin.testimonials.editTitle' | translate }}</h3>
+                               <div class="mt-6 space-y-6">
+                                    @if(translationError()) { <div class="my-4 bg-red-900/50 border border-red-500 text-red-300 px-4 py-3 rounded-md text-sm">{{ translationError() }}</div> }
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                                        <div class="space-y-4">
+                                            <h4 class="text-lg font-semibold text-white border-b border-gray-700 pb-2 mb-2">{{ 'admin.testimonials.detailsTitle' | translate }}</h4>
+                                            <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorName' | translate }}</label><input formControlName="author_name" [placeholder]="'admin.testimonials.form.authorNamePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                            <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorLocation' | translate }}</label><input formControlName="author_location" [placeholder]="'admin.testimonials.form.authorLocationPlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                            <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.rating' | translate }}</label><input type="number" formControlName="rating" min="1" max="5" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                        </div>
+                                        <div class="space-y-4">
+                                            <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-2">
+                                                <h4 class="text-lg font-semibold text-white">{{ 'admin.form.translationsTitle' | translate }}</h4>
+                                                @if (isFullAdmin()) {
+                                                  <div class="relative">
+                                                      <button type="button" (click)="isTranslateMenuOpen.set(!isTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                                          @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                                                      </button>
+                                                      @if(isTranslateMenuOpen()){
+                                                      <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isTranslateMenuOpen.set(false)">
+                                                        <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                                        @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                                          <a (click)="autoTranslate(testimonialForm, ['content'], sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                                        }
+                                                      </div>
+                                                      }
+                                                  </div>
+                                                }
+                                            </div>
+                                            <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.en' | translate }}</h5><textarea formControlName="content_en" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.en' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                            <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.zhTW' | translate }}</h5><textarea formControlName="content_zh_tw" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.zhTW' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                            <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.ne' | translate }}</h5><textarea formControlName="content_ne" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.ne' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                        </div>
+                                    </div>
+                                </div>
+                               @if (isFullAdmin()) {
+                                <div class="flex flex-col sm:flex-row justify-end gap-2 pt-6 mt-6 border-t border-gray-700">
+                                    <button type="button" (click)="cancelEdit()" class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded">{{ 'common.cancel' | translate }}</button>
+                                    <button type="submit" [disabled]="testimonialForm.invalid || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded disabled:bg-gray-500 flex items-center justify-center min-w-[80px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'common.save' | translate }}</span> }</button>
+                                </div>
+                               }
+                          </form>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- MOBILE CARD VIEW -->
+            <div class="lg:hidden space-y-4">
+              <div class="flex items-center text-sm font-semibold text-brand-text px-3 py-2 border-b border-gray-700">
+                <input type="checkbox" (change)="toggleSelectAll()" [checked]="areAllSelected()" class="bg-brand-dark rounded border-gray-500 text-brand-purple focus:ring-brand-purple mr-4">
+                <span class="flex-1">{{ 'admin.table.testimonial' | translate }}</span>
+                <span class="w-20 text-right">{{ 'admin.table.actions' | translate }}</span>
+              </div>
+    
+              @for (testimonial of testimonials(); track testimonial.id) {
+                <div class="bg-brand-dark/50 rounded-lg">
+                  <div class="flex items-start p-3 gap-4">
+                    <input type="checkbox" (change)="toggleSelection(testimonial.id!)" [checked]="selectedTestimonialIds().includes(testimonial.id!)" class="mt-1 bg-brand-dark rounded border-gray-500 text-brand-purple focus:ring-brand-purple">
+                    <div class="flex-1 min-w-0">
+                      <a (click)="editTestimonial(testimonial)" class="text-white font-semibold cursor-pointer hover:underline">{{ testimonial.author_name }}</a>
+                      <div class="flex items-center text-sm text-brand-gold">
+                        {{ testimonial.rating }} / 5
+                      </div>
+                      <p class="text-sm italic text-brand-text mt-2">"{{ (testimonial.content | translate) | slice:0:100 }}..."</p>
+                    </div>
+                    <div class="flex flex-col gap-y-1 flex-shrink-0">
+                      <button (click)="editTestimonial(testimonial)" [disabled]="isSubmitting()" class="text-blue-400 hover:underline disabled:opacity-50 text-sm">{{ 'common.edit' | translate }}</button>
+                      @if (isFullAdmin()) {
+                        <button (click)="deleteTestimonial(testimonial.id)" [disabled]="isSubmitting()" class="text-red-400 hover:underline disabled:opacity-50 text-sm">{{ 'common.delete' | translate }}</button>
+                      }
+                    </div>
+                  </div>
+    
+                  @if (editingTestimonial()?.id === testimonial.id) {
+                    <div class="p-0 border-t-2 border-brand-purple">
+                      <form [formGroup]="testimonialForm" (ngSubmit)="saveTestimonial()" id="edit-testimonial-form-{{testimonial.id}}-mobile" class="bg-brand-dark p-4 sm:p-6 rounded-lg my-0 border-0">
+                           <h3 class="text-xl font-serif text-white">{{ 'admin.testimonials.editTitle' | translate }}</h3>
+                           <div class="mt-6 space-y-6">
+                                @if(translationError()) { <div class="my-4 bg-red-900/50 border border-red-500 text-red-300 px-4 py-3 rounded-md text-sm">{{ translationError() }}</div> }
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                                    <div class="space-y-4">
+                                        <h4 class="text-lg font-semibold text-white border-b border-gray-700 pb-2 mb-2">{{ 'admin.testimonials.detailsTitle' | translate }}</h4>
+                                        <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorName' | translate }}</label><input formControlName="author_name" [placeholder]="'admin.testimonials.form.authorNamePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                        <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.authorLocation' | translate }}</label><input formControlName="author_location" [placeholder]="'admin.testimonials.form.authorLocationPlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                        <div><label class="block text-sm font-medium text-brand-text mb-1">{{ 'admin.testimonials.form.rating' | translate }}</label><input type="number" formControlName="rating" min="1" max="5" class="w-full bg-brand-navy text-white p-2 rounded"></div>
+                                    </div>
+                                    <div class="space-y-4">
+                                        <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-2">
+                                            <h4 class="text-lg font-semibold text-white">{{ 'admin.form.translationsTitle' | translate }}</h4>
+                                            @if (isFullAdmin()) {
+                                              <div class="relative">
+                                                  <button type="button" (click)="isTranslateMenuOpen.set(!isTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                                      @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                                                  </button>
+                                                  @if(isTranslateMenuOpen()){
+                                                  <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isTranslateMenuOpen.set(false)">
+                                                    <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                                    @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                                      <a (click)="autoTranslate(testimonialForm, ['content'], sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                                    }
+                                                  </div>
+                                                  }
+                                              </div>
+                                            }
+                                        </div>
+                                        <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.en' | translate }}</h5><textarea formControlName="content_en" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.en' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                        <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.zhTW' | translate }}</h5><textarea formControlName="content_zh_tw" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.zhTW' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                        <div class="space-y-2 border-l-2 border-gray-600 pl-4"><h5 class="font-semibold text-gray-300">{{ 'admin.form.lang.ne' | translate }}</h5><textarea formControlName="content_ne" [placeholder]="'admin.form.contentPlaceholder' | translate: {lang: ('admin.form.lang.ne' | translate)}" rows="4" class="w-full bg-brand-navy text-white p-2 rounded"></textarea></div>
+                                    </div>
+                                </div>
+                            </div>
+                           @if (isFullAdmin()) {
+                            <div class="flex flex-col sm:flex-row justify-end gap-2 pt-6 mt-6 border-t border-gray-700">
+                                <button type="button" (click)="cancelEdit()" class="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded">{{ 'common.cancel' | translate }}</button>
+                                <button type="submit" [disabled]="testimonialForm.invalid || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded disabled:bg-gray-500 flex items-center justify-center min-w-[80px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'common.save' | translate }}</span> }</button>
+                            </div>
+                           }
+                      </form>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            
+            <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4"><p class="text-sm">{{ 'admin.pagination.summary' | translate: {count: testimonials().length, total: testimonialsTotalCount(), type: ('admin.pagination.testimonials' | translate)} }}</p><div class="flex items-center gap-2"><button (click)="goToPage(testimonialsPage() - 1)" [disabled]="testimonialsPage() === 1" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-50 transition">{{ 'common.previous' | translate }}</button><span>{{ 'common.page' | translate }} {{ testimonialsPage() }} {{ 'common.of' | translate }} {{ testimonialsTotalPages() }}</span><button (click)="goToPage(testimonialsPage() + 1)" [disabled]="testimonialsPage() === testimonialsTotalPages()" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded disabled:opacity-50 transition">{{ 'common.next' | translate }}</button></div></div>
+        </div>
+      }
+    }
+</div>

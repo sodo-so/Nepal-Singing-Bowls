@@ -1,0 +1,455 @@
+-- ================================================================================================
+-- Nepal Singing Bowls - Supabase Setup Script
+--
+-- V41 - USER MANAGEMENT FIX: Reverted from a VIEW to a SECURITY DEFINER function
+--       to correctly handle Row Level Security on the auth.users table and fix the
+--       "ALTER VIEW... ENABLE ROW LEVEL SECURITY" error. The function-based approach is correct.
+--
+-- Instructions:
+-- 1. Navigate to the SQL Editor in your Supabase project.
+-- 2. Copy the ENTIRE content of this script.
+-- 3. Paste it into the SQL Editor.
+-- 4. Click "Run".
+--
+-- This script is designed to be re-runnable. It will create schema if it doesn't
+-- exist and apply policies, but it WILL NOT drop tables, preserving any user-added data.
+-- ================================================================================================
+
+-- Step 1: Clean up old functions and triggers for a clean slate
+-- Drop policies for storage objects to remove dependency on functions before dropping them.
+DROP POLICY IF EXISTS "Allow public read access on asset_images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow admin insert on asset_images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow admin update on asset_images" ON storage.objects;
+DROP POLICY IF EXISTS "Allow admin delete on asset_images" ON storage.objects;
+
+-- Note: DROP TRIGGER on auth.users is removed as it's a protected schema.
+-- Note: DROP FUNCTION for handle_new_user() is removed due to trigger dependency.
+
+-- Use CASCADE to automatically drop dependent policies before dropping the function.
+DROP FUNCTION IF EXISTS public.is_admin() CASCADE;
+DROP FUNCTION IF EXISTS public.can_view_admin_panel() CASCADE;
+DROP FUNCTION IF EXISTS public.admin_exists();
+DROP FUNCTION IF EXISTS public.promote_first_user_to_admin(uuid);
+DROP FUNCTION IF EXISTS public.import_database_backup(jsonb) CASCADE;
+DROP FUNCTION IF EXISTS public.set_user_role(uuid, text) CASCADE;
+DROP FUNCTION IF EXISTS public.export_all_data_secure();
+
+-- Clean up both the old RPC and the broken view to ensure a clean state
+DROP FUNCTION IF EXISTS public.get_all_profiles_with_email() CASCADE;
+DROP VIEW IF EXISTS public.profiles_with_email CASCADE;
+
+
+-- Step 2: Create helper functions
+-- Returns true ONLY for users with full write/admin privileges.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+BEGIN
+  SET search_path = '';
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid() AND role = 'admin'
+  );
+END;
+$$;
+
+-- Returns true for users who can VIEW the admin panel (admins and viewers).
+CREATE OR REPLACE FUNCTION public.can_view_admin_panel()
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+BEGIN
+  SET search_path = '';
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid() AND (role = 'admin' OR role = 'viewer')
+  );
+END;
+$$;
+
+
+-- Checks if any admin user exists in the system.
+CREATE OR REPLACE FUNCTION public.admin_exists()
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+BEGIN
+  SET search_path = '';
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE role = 'admin'
+  );
+END;
+$$;
+
+-- Promotes the very first user to an admin.
+CREATE OR REPLACE FUNCTION public.promote_first_user_to_admin(user_id_to_promote uuid)
+RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+DECLARE
+  admin_count integer;
+BEGIN
+  SET search_path = '';
+
+  SELECT count(*) INTO admin_count FROM public.profiles WHERE role = 'admin';
+
+  IF admin_count > 0 THEN
+    RETURN 'An admin user already exists.';
+  END IF;
+
+  UPDATE public.profiles
+  SET role = 'admin'
+  WHERE id = user_id_to_promote;
+
+  IF FOUND THEN
+    RETURN 'User promoted to admin successfully.';
+  ELSE
+    RETURN 'User not found.';
+  END IF;
+
+END;
+$$;
+
+-- Secure function for an admin to promote or demote other users.
+CREATE OR REPLACE FUNCTION public.set_user_role(user_id_to_change uuid, new_role text)
+RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+BEGIN
+  SET search_path = '';
+
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Only full administrators can change user roles.';
+  END IF;
+
+  IF auth.uid() = user_id_to_change THEN
+    RAISE EXCEPTION 'Administrators cannot change their own role.';
+  END IF;
+
+  IF new_role <> 'admin' AND new_role <> 'user' AND new_role <> 'viewer' THEN
+    RAISE EXCEPTION 'Invalid role specified. Must be ''admin'', ''viewer'', or ''user''.';
+  END IF;
+
+  UPDATE public.profiles
+  SET role = new_role
+  WHERE id = user_id_to_change;
+
+  IF FOUND THEN
+    RETURN 'User role updated successfully.';
+  ELSE
+    RETURN 'User not found.';
+  END IF;
+END;
+$$;
+
+
+-- MIGRATION-PROOF, SECURE, and NON-DESTRUCTIVE to the admin profile.
+CREATE OR REPLACE FUNCTION public.import_database_backup(import_data jsonb)
+RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+DECLARE
+    user_map jsonb;
+    admin_user_id uuid;
+BEGIN
+  SET search_path = '';
+
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Only administrators can import database backups.';
+  END IF;
+
+  admin_user_id := auth.uid();
+
+  SELECT jsonb_object_agg(email, id) INTO user_map FROM auth.users;
+
+  TRUNCATE
+    public.products,
+    public.courses,
+    public.testimonials,
+    public.site_content,
+    public.orders,
+    public.order_items,
+    public.user_messages
+  RESTART IDENTITY CASCADE;
+
+  DELETE FROM public.profiles WHERE id <> admin_user_id;
+
+  INSERT INTO public.products (id, created_at, name, description, note, diameter, price, image_url, thumbnail_url, category)
+  SELECT p.id, p.created_at, p.name, p.description, p.note, p.diameter, p.price, p.image_url, p.thumbnail_url, p.category
+  FROM jsonb_to_recordset(import_data->'products') AS p(id bigint, created_at timestamptz, name jsonb, description jsonb, note jsonb, diameter text, price numeric, image_url text, thumbnail_url text, category text);
+
+  INSERT INTO public.courses (id, created_at, title, description, instructor, duration, price, image_url, thumbnail_url)
+  SELECT c.id, c.created_at, c.title, c.description, c.instructor, c.duration, c.price, c.image_url, c.thumbnail_url
+  FROM jsonb_to_recordset(import_data->'courses') AS c(id bigint, created_at timestamptz, title jsonb, description jsonb, instructor text, duration text, price numeric, image_url text, thumbnail_url text);
+
+  INSERT INTO public.testimonials (id, created_at, author_name, author_location, content, rating)
+  SELECT t.id, t.created_at, t.author_name, t.author_location, t.content, t.rating
+  FROM jsonb_to_recordset(import_data->'testimonials') AS t(id bigint, created_at timestamptz, author_name text, author_location text, content jsonb, rating numeric);
+
+  INSERT INTO public.site_content (key, created_at, content, content_type, description)
+  SELECT sc.key, sc.created_at, sc.content, sc.content_type, sc.description
+  FROM jsonb_to_recordset(import_data->'site_content') AS sc(key text, created_at timestamptz, content jsonb, content_type text, description text);
+
+  INSERT INTO public.order_items (id, order_id, product_id, quantity, price)
+  SELECT oi.id, oi.order_id, oi.product_id, oi.quantity, oi.price
+  FROM jsonb_to_recordset(import_data->'order_items') AS oi(id bigint, order_id bigint, product_id bigint, quantity int, price numeric);
+
+  INSERT INTO public.profiles (id, full_name, role)
+  SELECT (user_map->>(p.email))::uuid, p.full_name, 'user'
+  FROM jsonb_to_recordset(import_data->'profiles') AS p(full_name text, email text)
+  WHERE user_map->>p.email IS NOT NULL
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO public.orders (user_id, total, status, shipping_info, created_at)
+  SELECT (user_map->>(o.user_email))::uuid, o.total, o.status, o.shipping_info, o.created_at
+  FROM jsonb_to_recordset(import_data->'orders') AS o(total numeric, status text, shipping_info jsonb, created_at timestamptz, user_email text)
+  WHERE user_map->>o.user_email IS NOT NULL;
+
+  INSERT INTO public.user_messages (user_id, order_id, content, is_read, created_at)
+  SELECT (user_map->>(um.user_email))::uuid, um.order_id, um.content, um.is_read, um.created_at
+  FROM jsonb_to_recordset(import_data->'user_messages') AS um(order_id bigint, content text, is_read boolean, created_at timestamptz, user_email text)
+  WHERE user_map->>um.user_email IS NOT NULL;
+
+  RETURN 'Database backup imported successfully. Your admin profile was preserved.';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_all_profiles_with_email()
+RETURNS TABLE (
+  id uuid,
+  updated_at timestamptz,
+  full_name text,
+  role text,
+  email text
+)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+AS $$
+BEGIN
+  SET search_path = '';
+  IF public.can_view_admin_panel() THEN
+    RETURN QUERY
+    SELECT p.id, p.updated_at, p.full_name, p.role, u.email
+    FROM public.profiles p
+    LEFT JOIN auth.users u ON p.id = u.id
+    ORDER BY p.full_name;
+  END IF;
+END;
+$$;
+
+
+-- Step 3: Create tables and their associated policies
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'profiles') THEN
+    CREATE TABLE public.profiles (
+        id uuid NOT NULL PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+        updated_at timestamptz,
+        full_name text,
+        role text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin', 'viewer'))
+    );
+  ELSE
+    ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_role_check;
+    ALTER TABLE public.profiles ADD CONSTRAINT profiles_role_check CHECK (role IN ('user', 'admin', 'viewer'));
+  END IF;
+END$$;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow individual read access" ON public.profiles;
+DROP POLICY IF EXISTS "Allow individual insert access" ON public.profiles;
+DROP POLICY IF EXISTS "Allow individual update access" ON public.profiles;
+DROP POLICY IF EXISTS "Allow auth admin to read all profiles" ON public.profiles;
+DROP POLICY IF EXISTS "Allow admins to read all profiles" ON public.profiles;
+CREATE POLICY "Allow individual read access" ON public.profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Allow individual insert access" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Allow individual update access" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Allow admins to read all profiles" ON public.profiles FOR SELECT USING (public.can_view_admin_panel());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'products') THEN
+    CREATE TABLE public.products ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), name jsonb NOT NULL, description jsonb, note jsonb, diameter text, price numeric NOT NULL, image_url text, thumbnail_url text, category text );
+  END IF;
+END$$;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Enable read access for all users" ON public.products;
+DROP POLICY IF EXISTS "Allow admins to insert" ON public.products;
+DROP POLICY IF EXISTS "Allow admins to update" ON public.products;
+DROP POLICY IF EXISTS "Allow admins to delete" ON public.products;
+CREATE POLICY "Enable read access for all users" ON public.products FOR SELECT USING (true);
+CREATE POLICY "Allow admins to insert" ON public.products FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update" ON public.products FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete" ON public.products FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'courses') THEN
+    CREATE TABLE public.courses ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), title jsonb NOT NULL, description jsonb, instructor text, duration text, price numeric, image_url text, thumbnail_url text );
+  END IF;
+END$$;
+ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Enable read access for all users" ON public.courses;
+DROP POLICY IF EXISTS "Allow admins to insert" ON public.courses;
+DROP POLICY IF EXISTS "Allow admins to update" ON public.courses;
+DROP POLICY IF EXISTS "Allow admins to delete" ON public.courses;
+CREATE POLICY "Enable read access for all users" ON public.courses FOR SELECT USING (true);
+CREATE POLICY "Allow admins to insert" ON public.courses FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update" ON public.courses FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete" ON public.courses FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'testimonials') THEN
+    CREATE TABLE public.testimonials ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), author_name text NOT NULL, author_location text, content jsonb NOT NULL, rating numeric(2, 1) NOT NULL CHECK (rating >= 1 AND rating <= 5) );
+  ELSE
+    ALTER TABLE public.testimonials ALTER COLUMN rating TYPE numeric(2, 1);
+  END IF;
+END$$;
+ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Enable read access for all users" ON public.testimonials;
+DROP POLICY IF EXISTS "Allow admins to insert" ON public.testimonials;
+DROP POLICY IF EXISTS "Allow admins to update" ON public.testimonials;
+DROP POLICY IF EXISTS "Allow admins to delete" ON public.testimonials;
+CREATE POLICY "Enable read access for all users" ON public.testimonials FOR SELECT USING (true);
+CREATE POLICY "Allow admins to insert" ON public.testimonials FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update" ON public.testimonials FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete" ON public.testimonials FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'orders') THEN
+    CREATE TABLE public.orders ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, total numeric NOT NULL, status text NOT NULL DEFAULT 'Pending', shipping_info jsonb NOT NULL );
+  END IF;
+END$$;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow users to view their own orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow users to create their own orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins to manage all orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins and viewers to read all orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins to write orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins to insert orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins to update orders" ON public.orders;
+DROP POLICY IF EXISTS "Allow admins to delete orders" ON public.orders;
+CREATE POLICY "Allow users to view their own orders" ON public.orders FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Allow users to create their own orders" ON public.orders FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Allow admins and viewers to read all orders" ON public.orders FOR SELECT USING (public.can_view_admin_panel());
+CREATE POLICY "Allow admins to insert orders" ON public.orders FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update orders" ON public.orders FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete orders" ON public.orders FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'order_items') THEN
+    CREATE TABLE public.order_items ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, order_id bigint NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE, product_id bigint, quantity int NOT NULL, price numeric NOT NULL );
+  END IF;
+END$$;
+ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow users to view their own order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow users to insert their own order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins to manage all order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins and viewers to read all order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins to write order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins to insert order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins to update order items" ON public.order_items;
+DROP POLICY IF EXISTS "Allow admins to delete order items" ON public.order_items;
+CREATE POLICY "Allow users to view their own order items" ON public.order_items FOR SELECT USING ( exists(select 1 from orders where orders.id = order_items.order_id and orders.user_id = auth.uid()) );
+CREATE POLICY "Allow users to insert their own order items" ON public.order_items FOR INSERT WITH CHECK ( exists(select 1 from orders where orders.id = order_items.order_id and orders.user_id = auth.uid()) );
+CREATE POLICY "Allow admins and viewers to read all order items" ON public.order_items FOR SELECT USING (public.can_view_admin_panel());
+CREATE POLICY "Allow admins to insert order items" ON public.order_items FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update order items" ON public.order_items FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete order items" ON public.order_items FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'user_messages') THEN
+    CREATE TABLE public.user_messages ( id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, order_id bigint REFERENCES public.orders(id) ON DELETE SET NULL, content text NOT NULL, is_read boolean NOT NULL DEFAULT false );
+  END IF;
+END$$;
+ALTER TABLE public.user_messages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow users to read their own messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow users to update the read status of their own messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow users to send messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins to manage all messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins and viewers to read all messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins to write messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins to insert messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins to update messages" ON public.user_messages;
+DROP POLICY IF EXISTS "Allow admins to delete messages" ON public.user_messages;
+CREATE POLICY "Allow users to read their own messages" ON public.user_messages FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Allow users to update the read status of their own messages" ON public.user_messages FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Allow users to send messages" ON public.user_messages FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Allow admins and viewers to read all messages" ON public.user_messages FOR SELECT USING (public.can_view_admin_panel());
+CREATE POLICY "Allow admins to insert messages" ON public.user_messages FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update messages" ON public.user_messages FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete messages" ON public.user_messages FOR DELETE USING (public.is_admin());
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'site_content') THEN
+    CREATE TABLE public.site_content ( key text NOT NULL PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), content jsonb, content_type text NOT NULL, description text );
+  END IF;
+END$$;
+ALTER TABLE public.site_content ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Enable read access for all users" ON public.site_content;
+DROP POLICY IF EXISTS "Allow admins to insert" ON public.site_content;
+DROP POLICY IF EXISTS "Allow admins to update" ON public.site_content;
+DROP POLICY IF EXISTS "Allow admins to delete" ON public.site_content;
+CREATE POLICY "Enable read access for all users" ON public.site_content FOR SELECT USING (true);
+CREATE POLICY "Allow admins to insert" ON public.site_content FOR INSERT WITH CHECK (public.is_admin());
+CREATE POLICY "Allow admins to update" ON public.site_content FOR UPDATE USING (public.is_admin());
+CREATE POLICY "Allow admins to delete" ON public.site_content FOR DELETE USING (public.is_admin());
+
+-- Step 4: Re-establish Foreign Keys
+ALTER TABLE public.order_items DROP CONSTRAINT IF EXISTS order_items_product_id_fkey;
+ALTER TABLE public.order_items ADD CONSTRAINT order_items_product_id_fkey
+  FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE SET NULL;
+
+-- Step 5: Setup User Profile Trigger
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, full_name)
+  VALUES (new.id, new.raw_user_meta_data->>'full_name');
+  RETURN new;
+END;
+$$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'on_auth_user_created' AND tgrelid = 'auth.users'::regclass) THEN
+    CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+  END IF;
+END;
+$$;
+
+-- Step 6: Create Storage Bucket for Assets
+INSERT INTO storage.buckets (id, name, public) VALUES ('asset_images', 'asset_images', true) ON CONFLICT (id) DO NOTHING;
+CREATE POLICY "Allow public read access on asset_images" ON storage.objects FOR SELECT TO public USING ( bucket_id = 'asset_images' );
+CREATE POLICY "Allow admin insert on asset_images" ON storage.objects FOR INSERT TO authenticated WITH CHECK ( bucket_id = 'asset_images' AND public.is_admin() );
+CREATE POLICY "Allow admin update on asset_images" ON storage.objects FOR UPDATE TO authenticated USING ( bucket_id = 'asset_images' AND public.is_admin() );
+CREATE POLICY "Allow admin delete on asset_images" ON storage.objects FOR DELETE TO authenticated USING ( bucket_id = 'asset_images' AND public.is_admin() );
+
+-- Step 7: Grant permissions
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT INSERT, SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT ON public.orders TO authenticated;
+GRANT SELECT, INSERT ON public.order_items TO authenticated;
+GRANT SELECT, UPDATE, INSERT ON public.user_messages TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_view_admin_panel() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_exists() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.promote_first_user_to_admin(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.import_database_backup(jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.set_user_role(uuid, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_all_profiles_with_email() TO authenticated;
+GRANT USAGE ON SCHEMA public TO supabase_auth_admin;
+GRANT SELECT ON TABLE public.profiles TO supabase_auth_admin;
+GRANT ALL ON SCHEMA public TO postgres, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO postgres, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO postgres, service_role;
+GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO postgres, service_role;
+
+-- Step 8: Configure Realtime Publication
+ALTER PUBLICATION supabase_realtime SET TABLE
+    public.products, public.courses, public.orders, public.order_items,
+    public.user_messages, public.testimonials, public.site_content, public.profiles;
+
+-- Step 9: Refresh the API schema cache
+NOTIFY pgrst, 'reload schema';
+-- End of script.

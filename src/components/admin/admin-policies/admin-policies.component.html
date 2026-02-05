@@ -1,0 +1,215 @@
+<div class="bg-brand-navy p-2 sm:p-4 md:p-8 rounded-lg">
+    @switch (status()) {
+      @case ('loading') { <p class="text-center">{{ 'admin.loading' | translate }}</p> }
+      @case ('error') {
+        <div class="text-center text-red-400 p-4 bg-red-900/30 rounded-lg">
+          <p class="font-bold">{{ 'admin.error' | translate }}</p>
+          @if(errorMessage()) {
+              <p class="text-sm mt-2 font-mono bg-brand-dark p-2 rounded">{{ errorMessage() }}</p>
+          }
+          <button (click)="resetStatus()" class="mt-4 bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors">{{ 'common.goBack' | translate }}</button>
+        </div>
+      }
+      @case ('success') {
+        <h2 class="text-3xl font-serif text-white mb-6">{{ 'admin.policies.title' | translate }}</h2>
+        <form [formGroup]="policiesForm" (ngSubmit)="savePolicies()" class="space-y-8">
+            @if(translationError()) { <div class="my-4 bg-red-900/50 border border-red-500 text-red-300 px-4 py-3 rounded-md text-sm">{{ translationError() }}</div> }
+            
+            <!-- PRIVACY POLICY -->
+            <details class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg" open>
+                <summary class="text-xl font-serif text-white cursor-pointer">{{ 'admin.policies.privacyTitle' | translate }}</summary>
+                <div class="mt-6">
+                    <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-4">
+                        <h4 class="text-lg font-semibold text-white">{{ 'admin.policies.contentTitle' | translate }}</h4>
+                        @if (isFullAdmin()) {
+                          <div class="relative">
+                              <button type="button" (click)="isPrivacyTranslateMenuOpen.set(!isPrivacyTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                  @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                              </button>
+                              @if(isPrivacyTranslateMenuOpen()){
+                              <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isPrivacyTranslateMenuOpen.set(false)">
+                                  <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                  @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                    <a (click)="handleAutoTranslatePolicy('privacy_policy', isPrivacyTranslateMenuOpen, sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                  }
+                              </div>
+                              }
+                          </div>
+                        }
+                    </div>
+                    <div class="border-b border-gray-600">
+                      <nav class="-mb-px flex space-x-4 overflow-x-auto pb-1" aria-label="Tabs">
+                        @for (lang of supportedLanguages(); track lang.code) {
+                          <button type="button" (click)="setActiveTab('privacy', lang.code)"
+                            [class]="activePrivacyTab() === lang.code ? 'border-brand-purple text-brand-purple' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'"
+                            class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+                            {{ lang.label }}
+                          </button>
+                        }
+                      </nav>
+                    </div>
+                    <div class="mt-4">
+                       @for(lang of supportedLanguages(); track lang.code) {
+                        @if (activePrivacyTab() === lang.code) {
+                          <div class="space-y-4">
+                            <input [formControlName]="'privacy_policy_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.titlePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded">
+                            <textarea [formControlName]="'privacy_policy_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.introParagraphPlaceholder' | translate" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                            <input [formControlName]="'privacy_policy_s1_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 1}" class="w-full bg-brand-navy text-white p-2 rounded">
+                            <textarea [formControlName]="'privacy_policy_s1_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 1, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                            <input [formControlName]="'privacy_policy_s2_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 2}" class="w-full bg-brand-navy text-white p-2 rounded">
+                            <textarea [formControlName]="'privacy_policy_s2_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 2, p: 1}" rows="2" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input [formControlName]="'privacy_policy_s2_l1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 1}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l2_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 2}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l3_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 3}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l4_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 4}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l5_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 5}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l6_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 6}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                <input [formControlName]="'privacy_policy_s2_l7_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 7}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                            </div>
+                            <input [formControlName]="'privacy_policy_s3_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 3}" class="w-full bg-brand-navy text-white p-2 rounded">
+                            <textarea [formControlName]="'privacy_policy_s3_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 3, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                            <input [formControlName]="'privacy_policy_s4_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 4}" class="w-full bg-brand-navy text-white p-2 rounded">
+                            <textarea [formControlName]="'privacy_policy_s4_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 4, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                            <input [formControlName]="'privacy_policy_effectiveDate_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.effectiveDatePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded">
+                          </div>
+                        }
+                       }
+                    </div>
+                </div>
+            </details>
+
+            <!-- REFUND POLICY -->
+            <details class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg">
+              <summary class="text-xl font-serif text-white cursor-pointer">{{ 'admin.policies.refundTitle' | translate }}</summary>
+               <div class="mt-6">
+                 <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-4">
+                    <h4 class="text-lg font-semibold text-white">{{ 'admin.policies.contentTitle' | translate }}</h4>
+                    @if (isFullAdmin()) {
+                      <div class="relative">
+                        <button type="button" (click)="isRefundTranslateMenuOpen.set(!isRefundTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                          @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                        </button>
+                        @if(isRefundTranslateMenuOpen()){
+                        <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isRefundTranslateMenuOpen.set(false)">
+                            <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                            @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                              <a (click)="handleAutoTranslatePolicy('refund_policy', isRefundTranslateMenuOpen, sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                            }
+                        </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <div class="border-b border-gray-600">
+                    <nav class="-mb-px flex space-x-4 overflow-x-auto pb-1" aria-label="Tabs">
+                      @for (lang of supportedLanguages(); track lang.code) {
+                        <button type="button" (click)="setActiveTab('refund', lang.code)"
+                          [class]="activeRefundTab() === lang.code ? 'border-brand-purple text-brand-purple' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'"
+                          class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+                          {{ lang.label }}
+                        </button>
+                      }
+                    </nav>
+                  </div>
+                  <div class="mt-4">
+                     @for(lang of supportedLanguages(); track lang.code) {
+                      @if (activeRefundTab() === lang.code) {
+                        <div class="space-y-4">
+                          <input [formControlName]="'refund_policy_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.titlePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded">
+                          <textarea [formControlName]="'refund_policy_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.introParagraphPlaceholder' | translate" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                          <input [formControlName]="'refund_policy_s1_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 1}" class="w-full bg-brand-navy text-white p-2 rounded">
+                          <textarea [formControlName]="'refund_policy_s1_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 1, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                          <input [formControlName]="'refund_policy_s2_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 2}" class="w-full bg-brand-navy text-white p-2 rounded">
+                          <textarea [formControlName]="'refund_policy_s2_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 2, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                          <input [formControlName]="'refund_policy_s3_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 3}" class="w-full bg-brand-navy text-white p-2 rounded">
+                          <textarea [formControlName]="'refund_policy_s3_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 3, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                          <input [formControlName]="'refund_policy_s4_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 4}" class="w-full bg-brand-navy text-white p-2 rounded">
+                          <textarea [formControlName]="'refund_policy_s4_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 4, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                        </div>
+                      }
+                     }
+                  </div>
+              </div>
+            </details>
+
+            <!-- TERMS OF SERVICE -->
+            <details class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg">
+                <summary class="text-xl font-serif text-white cursor-pointer">{{ 'admin.policies.termsTitle' | translate }}</summary>
+                <div class="mt-6">
+                    <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-4">
+                        <h4 class="text-lg font-semibold text-white">{{ 'admin.policies.contentTitle' | translate }}</h4>
+                        @if (isFullAdmin()) {
+                          <div class="relative">
+                              <button type="button" (click)="isTermsTranslateMenuOpen.set(!isTermsTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                  @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                              </button>
+                              @if(isTermsTranslateMenuOpen()){
+                                <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isTermsTranslateMenuOpen.set(false)">
+                                    <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                    @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                      <a (click)="handleAutoTranslatePolicy('terms_of_service', isTermsTranslateMenuOpen, sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                    }
+                                </div>
+                                }
+                          </div>
+                        }
+                    </div>
+                    <div class="border-b border-gray-600">
+                        <nav class="-mb-px flex space-x-4 overflow-x-auto pb-1" aria-label="Tabs">
+                        @for (lang of supportedLanguages(); track lang.code) {
+                            <button type="button" (click)="setActiveTab('terms', lang.code)"
+                            [class]="activeTermsTab() === lang.code ? 'border-brand-purple text-brand-purple' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'"
+                            class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+                            {{ lang.label }}
+                            </button>
+                        }
+                        </nav>
+                    </div>
+                    <div class="mt-4">
+                        @for(lang of supportedLanguages(); track lang.code) {
+                            @if (activeTermsTab() === lang.code) {
+                                <div class="space-y-4">
+                                    <input [formControlName]="'terms_of_service_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.titlePlaceholder' | translate" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <input [formControlName]="'terms_of_service_s1_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 1}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s1_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 1, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s2_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 2}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s2_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 2, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input [formControlName]="'terms_of_service_s2_l1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 1}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                        <input [formControlName]="'terms_of_service_s2_l2_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 2}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                        <input [formControlName]="'terms_of_service_s2_l3_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 3}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                        <input [formControlName]="'terms_of_service_s2_l4_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 4}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                        <input [formControlName]="'terms_of_service_s2_l5_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.listItemPlaceholder' | translate: {i: 5}" class="w-full bg-brand-navy text-white p-1 rounded text-sm">
+                                    </div>
+                                    <textarea [formControlName]="'terms_of_service_s2_p2_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 2, p: 2}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s3_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 3}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s3_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 3, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s4_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 4}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s4_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 4, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s5_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 5}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s5_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 5, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s6_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 6}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s6_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 6, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s7_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 7}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s7_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 7, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                    <input [formControlName]="'terms_of_service_s8_title_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionTitlePlaceholder' | translate: {i: 8}" class="w-full bg-brand-navy text-white p-2 rounded">
+                                    <textarea [formControlName]="'terms_of_service_s8_p1_' + lang.code.replace('-','_').toLowerCase()" [placeholder]="'admin.policies.form.sectionParagraphPlaceholder' | translate: {i: 8, p: 1}" rows="3" class="w-full bg-brand-navy text-white p-2 rounded"></textarea>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </details>
+
+            @if (isFullAdmin()) {
+              <div class="flex justify-end pt-6 border-t border-gray-700">
+                  <button type="submit" [disabled]="policiesForm.pristine || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[150px]">
+                      @if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'admin.policies.saveAllButton' | translate }}</span> }
+                  </button>
+              </div>
+            }
+        </form>
+      }
+    }
+</div>

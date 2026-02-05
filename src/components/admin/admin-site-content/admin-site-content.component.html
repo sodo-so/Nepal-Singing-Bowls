@@ -1,0 +1,246 @@
+<div class="bg-brand-navy p-2 sm:p-4 md:p-8 rounded-lg">
+    @switch (status()) {
+      @case ('loading') { <p class="text-center">{{ 'admin.loading' | translate }}</p> }
+      @case ('error') {
+        <div class="text-center text-red-400 p-4 bg-red-900/30 rounded-lg">
+          <p class="font-bold">{{ 'admin.error' | translate }}</p>
+          @if(errorMessage()) {
+              <p class="text-sm mt-2 font-mono bg-brand-dark p-2 rounded">{{ errorMessage() }}</p>
+          }
+          <button (click)="resetStatus()" class="mt-4 bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors">{{ 'common.goBack' | translate }}</button>
+        </div>
+      }
+      @case ('success') {
+        <div class="space-y-8">
+          <h2 class="text-3xl font-serif text-white">{{ 'admin.siteContent.title' | translate }}</h2>
+          <form [formGroup]="siteContentForm">
+            <div class="space-y-4">
+
+              <!-- HERO SECTION -->
+              <div class="bg-brand-dark/50 rounded-lg transition-all">
+                <div class="flex items-center justify-between p-3 sm:p-4 cursor-pointer hover:bg-brand-dark/70" (click)="toggleSection('hero')">
+                  <h3 class="text-xl font-serif text-white">{{ 'admin.siteContent.hero.title' | translate }}</h3>
+                  <button type="button" class="text-blue-400 hover:underline text-sm font-semibold">
+                    {{ (editingSection() === 'hero' ? 'common.collapse' : 'common.edit') | translate }}
+                  </button>
+                </div>
+                @if (editingSection() === 'hero') {
+                  <div class="p-4 sm:p-6 border-t border-gray-700">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                        <!-- Left: Hero Image -->
+                        <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4">
+                          <h4 class="text-lg font-semibold text-white">{{ 'admin.siteContent.hero.imageTitle' | translate }}</h4>
+                          <div>
+                            @if(siteContent()['hero_background']; as imageContent) {
+                             <img [src]="imageContent.content.thumbnail_url || imageContent.content.image_url" alt="Hero background preview" class="rounded-md max-h-48 w-auto mb-4">
+                            }
+                            @if (isFullAdmin()) {
+                              <input type="file" #heroBgInput (change)="onFileSelected($event, 'hero_background')" class="hidden">
+                              <button type="button" (click)="heroBgInput.click()" [disabled]="processingImage()?.key === 'hero_background'" class="bg-blue-600 hover:bg-blue-700 text-white text-sm py-2 px-4 rounded-md disabled:opacity-50">{{ 'admin.form.uploadNewImage' | translate }}</button>
+                            }
+                         </div>
+                         @if (isFullAdmin()) {
+                          <div>
+                              <label class="block text-sm text-brand-text mb-1">{{ 'admin.form.aiPrompt' | translate }} <span class="text-xs text-gray-400">{{ 'admin.form.aspectRatio' | translate: {ratio: '16:9'} }}</span></label>
+                              <textarea formControlName="hero_background_description" rows="2" [placeholder]="'admin.siteContent.hero.imagePlaceholder' | translate" class="w-full bg-brand-navy p-2 rounded"></textarea>
+                              <button type="button" (click)="generateImage('hero_background', '16:9')" [disabled]="processingImage()?.key === 'hero_background'" class="bg-brand-purple hover:bg-brand-light-purple text-white text-sm py-2 px-4 rounded-md mt-2 disabled:opacity-50 disabled:cursor-wait">
+                                @if(processingImage()?.key === 'hero_background') {
+                                  <span class="flex items-center"><svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 
+                                  {{ (processingImage()?.type === 'generating' ? 'admin.form.imageGenerating' : 'admin.form.imageUploading') | translate }}
+                                  </span>
+                                } @else {
+                                  <span>{{ 'admin.form.generateWithAI' | translate }}</span>
+                                }
+                              </button>
+                          </div>
+                         }
+                        </div>
+
+                        <!-- Right: Hero Translations -->
+                        <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4">
+                          <div class="flex justify-between items-center">
+                            <h4 class="text-lg font-semibold text-white">{{ 'admin.siteContent.hero.textTitle' | translate }}</h4>
+                            @if (isFullAdmin()) {
+                              <div class="relative">
+                                  <button type="button" (click)="isHeroTranslateMenuOpen.set(!isHeroTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                    @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                                  </button>
+                                  @if(isHeroTranslateMenuOpen()){
+                                  <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isHeroTranslateMenuOpen.set(false)">
+                                      <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                      @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                        <a (click)="autoTranslateSection(['hero_title', 'hero_subtitle'], isHeroTranslateMenuOpen, sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                      }
+                                  </div>
+                                  }
+                              </div>
+                            }
+                          </div>
+                          @for(lang of supportedLanguages(); track lang.code) {
+                            <div class="space-y-2 border-l-2 border-gray-600 pl-4">
+                              <h6 class="font-semibold text-gray-400 text-sm">{{lang.label}}</h6>
+                              <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.pageTitle' | translate }}</label><input [formControlName]="'hero_title_' + lang.code.replace('-','_').toLowerCase()" class="w-full bg-brand-navy p-2 rounded"></div>
+                              <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.pageSubtitle' | translate }}</label><textarea [formControlName]="'hero_subtitle_' + lang.code.replace('-','_').toLowerCase()" rows="3" class="w-full bg-brand-navy p-2 rounded"></textarea></div>
+                            </div>
+                          }
+                          @if (isFullAdmin()) {
+                            <div class="text-right pt-4 border-t border-gray-700"><button type="button" (click)="saveSiteContentSection(['hero_title', 'hero_subtitle'], 'text')" [disabled]="siteContentForm.pristine || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[120px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'admin.siteContent.form.saveText' | translate }}</span> }</button></div>
+                          }
+                        </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- "OUR STORY" SECTION -->
+              <div class="bg-brand-dark/50 rounded-lg transition-all">
+                <div class="flex items-center justify-between p-3 sm:p-4 cursor-pointer hover:bg-brand-dark/70" (click)="toggleSection('story')">
+                  <h3 class="text-xl font-serif text-white">{{ 'admin.siteContent.story.title' | translate }}</h3>
+                   <button type="button" class="text-blue-400 hover:underline text-sm font-semibold">
+                    {{ (editingSection() === 'story' ? 'common.collapse' : 'common.edit') | translate }}
+                  </button>
+                </div>
+                @if (editingSection() === 'story') {
+                   <div class="p-4 sm:p-6 border-t border-gray-700">
+                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-y-6 gap-x-4 lg:gap-x-8">
+                        <!-- Left: Story Images -->
+                        <div class="space-y-6">
+                            <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4">
+                                <h4 class="font-semibold text-white">{{ 'admin.siteContent.story.originsImageTitle' | translate }}</h4>
+                                <div>
+                                    @if(siteContent()['about_origins_image']; as imageContent) {
+                                     <img [src]="imageContent.content.thumbnail_url || imageContent.content.image_url" alt="Origins image preview" class="rounded-md max-h-48 w-auto mb-4">
+                                    }
+                                    @if (isFullAdmin()) {
+                                      <input type="file" #originsImgInput (change)="onFileSelected($event, 'about_origins_image')" class="hidden">
+                                      <button type="button" (click)="originsImgInput.click()" [disabled]="processingImage()?.key === 'about_origins_image'" class="bg-blue-600 hover:bg-blue-700 text-white text-sm py-2 px-4 rounded-md disabled:opacity-50">{{ 'admin.form.uploadNewImage' | translate }}</button>
+                                    }
+                                </div>
+                                @if (isFullAdmin()) {
+                                  <div>
+                                      <label class="block text-sm text-brand-text mb-1">{{ 'admin.form.aiPrompt' | translate }} <span class="text-xs text-gray-400">{{ 'admin.form.aspectRatio' | translate: {ratio: '4:3'} }}</span></label>
+                                      <textarea formControlName="about_origins_image_description" rows="2" [placeholder]="'admin.siteContent.story.originsImagePlaceholder' | translate" class="w-full bg-brand-navy p-2 rounded"></textarea>
+                                      <button type="button" (click)="generateImage('about_origins_image', '4:3')" [disabled]="processingImage()?.key === 'about_origins_image'" class="bg-brand-purple hover:bg-brand-light-purple text-white text-sm py-2 px-4 rounded-md mt-2 disabled:opacity-50 disabled:cursor-wait">
+                                          @if(processingImage()?.key === 'about_origins_image') {
+                                            <span class="flex items-center"><svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 
+                                            {{ (processingImage()?.type === 'generating' ? 'admin.form.imageGenerating' : 'admin.form.imageUploading') | translate }}
+                                            </span>
+                                          } @else {
+                                            <span>{{ 'admin.form.generateWithAI' | translate }}</span>
+                                          }
+                                      </button>
+                                  </div>
+                                }
+                            </div>
+                            <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4">
+                               <h4 class="font-semibold text-white">{{ 'admin.siteContent.story.sevenMetalsImageTitle' | translate }}</h4>
+                                <div>
+                                    @if(siteContent()['about_seven_metals_image']; as imageContent) {
+                                     <img [src]="imageContent.content.thumbnail_url || imageContent.content.image_url" alt="Seven metals image preview" class="rounded-md max-h-48 w-auto mb-4">
+                                    }
+                                    @if (isFullAdmin()) {
+                                      <input type="file" #sevenMetalsImgInput (change)="onFileSelected($event, 'about_seven_metals_image')" class="hidden">
+                                      <button type="button" (click)="sevenMetalsImgInput.click()" [disabled]="processingImage()?.key === 'about_seven_metals_image'" class="bg-blue-600 hover:bg-blue-700 text-white text-sm py-2 px-4 rounded-md disabled:opacity-50">{{ 'admin.form.uploadNewImage' | translate }}</button>
+                                    }
+                                </div>
+                                @if (isFullAdmin()) {
+                                  <div>
+                                      <label class="block text-sm text-brand-text mb-1">{{ 'admin.form.aiPrompt' | translate }} <span class="text-xs text-gray-400">{{ 'admin.form.aspectRatio' | translate: {ratio: '4:3'} }}</span></label>
+                                      <textarea formControlName="about_seven_metals_image_description" rows="2" [placeholder]="'admin.siteContent.story.sevenMetalsImagePlaceholder' | translate" class="w-full bg-brand-navy p-2 rounded"></textarea>
+                                      <button type="button" (click)="generateImage('about_seven_metals_image', '4:3')" [disabled]="processingImage()?.key === 'about_seven_metals_image'" class="bg-brand-purple hover:bg-brand-light-purple text-white text-sm py-2 px-4 rounded-md mt-2 disabled:opacity-50 disabled:cursor-wait">
+                                          @if(processingImage()?.key === 'about_seven_metals_image') {
+                                            <span class="flex items-center"><svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> 
+                                            {{ (processingImage()?.type === 'generating' ? 'admin.form.imageGenerating' : 'admin.form.imageUploading') | translate }}
+                                            </span>
+                                          } @else {
+                                            <span>{{ 'admin.form.generateWithAI' | translate }}</span>
+                                          }
+                                      </button>
+                                  </div>
+                                }
+                            </div>
+                        </div>
+                        <!-- Right: Story Translations -->
+                        <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4">
+                          <div class="flex justify-between items-center">
+                              <h4 class="text-lg font-semibold text-white">{{ 'admin.siteContent.story.textTitle' | translate }}</h4>
+                              @if (isFullAdmin()) {
+                                <div class="relative">
+                                  <button type="button" (click)="isStoryTranslateMenuOpen.set(!isStoryTranslateMenuOpen())" [disabled]="isTranslating()" class="text-xs bg-brand-purple/80 hover:bg-brand-purple text-white px-2 py-1 rounded-md transition-colors flex items-center space-x-1 disabled:opacity-50 disabled:cursor-wait">
+                                    @if(isTranslating()){<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>{{ 'admin.form.translating' | translate }}</span>} @else {<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path fill-rule="evenodd" d="M5.5 2.5a.75.75 0 0 1 .75.75v.521a8.736 8.736 0 0 1 7.493 0V3.25a.75.75 0 0 1 1.5 0V4a2.25 2.25 0 0 1 2.25 2.25c0 1.22-.99 2.214-2.204 2.248a.75.75 0 0 1-.046 1.499A3.75 3.75 0 0 0 18 6.25A3.75 3.75 0 0 0 14.25 2.5h-8.5A3.75 3.75 0 0 0 2 6.25a3.75 3.75 0 0 0 3.704 3.747.75.75 0 0 1-.046-1.499A2.25 2.25 0 0 1 3.5 6.25 2.25 2.25 0 0 1 5.75 4V3.25a.75.75 0 0 1 .75-.75h-.5Zm.25 10a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" /><path d="M4.103 12.352a.75.75 0 0 0-1.206.692l.867 4.425A3.75 3.75 0 0 0 7.456 21h5.088a3.75 3.75 0 0 0 3.692-3.53l.867-4.426a.75.75 0 0 0-1.206-.691l-.867 4.425a2.25 2.25 0 0 1-2.215 2.115H7.456a2.25 2.25 0 0 1-2.215-2.115l-.868-4.425Z" /></svg><span>{{ 'admin.form.autoTranslate' | translate }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>}
+                                  </button>
+                                  @if(isStoryTranslateMenuOpen()){
+                                    <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-10 border border-gray-700" (mouseleave)="isStoryTranslateMenuOpen.set(false)">
+                                        <div class="px-3 py-2 text-xs text-gray-400">{{ 'admin.form.translateFrom' | translate }}</div>
+                                        @for(sourceLang of supportedLanguages(); track sourceLang.code) {
+                                          <a (click)="autoTranslateSection(['about_title', 'about_subtitle', 'about_origins_title', 'about_origins_content', 'about_seven_metals_title', 'about_seven_metals_content', 'about_quote_content', 'about_quote_author'], isStoryTranslateMenuOpen, sourceLang)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ sourceLang.label }}</a>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+                              }
+                          </div>
+                          <div class="border-b border-gray-600">
+                            <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                              @for (lang of supportedLanguages(); track lang.code) {
+                                <button type="button" (click)="setStoryTab(lang.code)"
+                                  [class]="activeStoryTab() === lang.code ? 'border-brand-purple text-brand-purple' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'"
+                                  class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors">
+                                  {{ lang.label }}
+                                </button>
+                              }
+                            </nav>
+                          </div>
+                          <div class="mt-4">
+                            @for(lang of supportedLanguages(); track lang.code) {
+                              @if (activeStoryTab() === lang.code) {
+                                <div class="space-y-4">
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.pageTitle' | translate }}</label><input [formControlName]="'about_title_' + lang.code.replace('-','_').toLowerCase()" class="w-full bg-brand-navy p-2 rounded"></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.pageSubtitle' | translate }}</label><textarea [formControlName]="'about_subtitle_' + lang.code.replace('-','_').toLowerCase()" rows="2" class="w-full bg-brand-navy p-2 rounded"></textarea></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.originsTitle' | translate }}</label><input [formControlName]="'about_origins_title_' + lang.code.replace('-','_').toLowerCase()" class="w-full bg-brand-navy p-2 rounded"></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.originsContent' | translate }}</label><textarea [formControlName]="'about_origins_content_' + lang.code.replace('-','_').toLowerCase()" rows="3" class="w-full bg-brand-navy p-2 rounded"></textarea></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.sevenMetalsTitle' | translate }}</label><input [formControlName]="'about_seven_metals_title_' + lang.code.replace('-','_').toLowerCase()" class="w-full bg-brand-navy p-2 rounded"></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.sevenMetalsContent' | translate }}</label><textarea [formControlName]="'about_seven_metals_content_' + lang.code.replace('-','_').toLowerCase()" rows="3" class="w-full bg-brand-navy p-2 rounded"></textarea></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.quote' | translate }}</label><textarea [formControlName]="'about_quote_content_' + lang.code.replace('-','_').toLowerCase()" rows="3" class="w-full bg-brand-navy p-2 rounded"></textarea></div>
+                                  <div><label class="block text-xs text-brand-text mb-1">{{ 'admin.siteContent.form.quoteAuthor' | translate }}</label><input [formControlName]="'about_quote_author_' + lang.code.replace('-','_').toLowerCase()" class="w-full bg-brand-navy p-2 rounded"></div>
+                                </div>
+                              }
+                            }
+                          </div>
+                          @if (isFullAdmin()) {
+                            <div class="text-right pt-4 border-t border-gray-700"><button type="button" (click)="saveSiteContentSection(['about_title', 'about_subtitle', 'about_origins_title', 'about_origins_content', 'about_seven_metals_title', 'about_seven_metals_content', 'about_quote_content', 'about_quote_author'], 'text')" [disabled]="siteContentForm.pristine || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[120px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'admin.siteContent.form.saveText' | translate }}</span> }</button></div>
+                          }
+                        </div>
+                     </div>
+                   </div>
+                }
+              </div>
+
+              <!-- SOCIAL MEDIA SECTION -->
+              <div class="bg-brand-dark/50 rounded-lg transition-all">
+                <div class="flex items-center justify-between p-3 sm:p-4 cursor-pointer hover:bg-brand-dark/70" (click)="toggleSection('social')">
+                  <h3 class="text-xl font-serif text-white">{{ 'admin.siteContent.social.title' | translate }}</h3>
+                  <button type="button" class="text-blue-400 hover:underline text-sm font-semibold">
+                    {{ (editingSection() === 'social' ? 'common.collapse' : 'common.edit') | translate }}
+                  </button>
+                </div>
+                @if (editingSection() === 'social') {
+                  <div class="p-4 sm:p-6 border-t border-gray-700">
+                    <div class="bg-brand-dark/50 p-4 sm:p-6 rounded-lg space-y-4 max-w-lg mx-auto">
+                      <h4 class="text-lg font-semibold text-white">{{ 'admin.siteContent.social.footerTitle' | translate }}</h4>
+                      <div><label class="block text-sm text-brand-text mb-1">{{ 'admin.siteContent.social.twitterUrl' | translate }}</label><input formControlName="social_twitter_url" class="w-full bg-brand-navy p-2 rounded"></div>
+                      <div><label class="block text-sm text-brand-text mb-1">{{ 'admin.siteContent.social.facebookUrl' | translate }}</label><input formControlName="social_facebook_url" class="w-full bg-brand-navy p-2 rounded"></div>
+                      <div><label class="block text-sm text-brand-text mb-1">{{ 'admin.siteContent.social.instagramUrl' | translate }}</label><input formControlName="social_instagram_url" class="w-full bg-brand-navy p-2 rounded"></div>
+                      @if (isFullAdmin()) {
+                        <div class="text-right pt-4 border-t border-gray-700"><button type="button" (click)="saveSiteContentSection(['social_twitter_url', 'social_facebook_url', 'social_instagram_url'], 'url')" [disabled]="siteContentForm.pristine || isSubmitting()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md disabled:opacity-50 flex items-center justify-center min-w-[120px]">@if(isSubmitting()){ <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> } @else { <span>{{ 'admin.siteContent.form.saveLinks' | translate }}</span> }</button></div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      }
+    }
+</div>

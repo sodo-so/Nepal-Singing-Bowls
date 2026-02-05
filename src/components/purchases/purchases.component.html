@@ -1,0 +1,99 @@
+<div class="bg-brand-dark py-20 px-4 text-brand-text min-h-[60vh]">
+  <div class="container mx-auto max-w-4xl">
+    <h1 class="text-4xl md:text-5xl font-serif text-white font-bold mb-8 text-center">{{ 'purchases.title' | translate }}</h1>
+    
+    @switch (status()) {
+      @case ('checking-auth') {
+        <div class="flex flex-col justify-center items-center h-64 space-y-4">
+          <svg class="animate-spin h-10 w-10 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+      }
+      @case ('loading') {
+        <div class="flex flex-col justify-center items-center h-64 space-y-4">
+          <svg class="animate-spin h-10 w-10 text-brand-purple" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="text-lg text-brand-text">{{ 'purchases.loading' | translate }}</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="text-center text-red-400 bg-red-900/30 p-8 rounded-lg max-w-2xl mx-auto">
+          <h2 class="text-2xl font-serif text-white mb-2">{{ 'purchases.error.title' | translate }}</h2>
+          <p>{{ 'purchases.error.subtitle' | translate }}</p>
+        </div>
+      }
+      @case ('empty') {
+        <div class="text-center bg-brand-navy p-12 rounded-lg">
+          <h2 class="text-2xl font-serif text-white mb-4">{{ 'purchases.empty.title' | translate }}</h2>
+          <p class="text-brand-text mb-6">{{ 'purchases.empty.subtitle' | translate }}</p>
+          <button routerLink="/shop" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-8 rounded-md text-lg transition-colors duration-300">
+            {{ 'purchases.empty.button' | translate }}
+          </button>
+        </div>
+      }
+      @case ('success') {
+        <div class="space-y-8">
+          @for (order of orders(); track order.id) {
+            <div class="bg-brand-navy rounded-lg p-6">
+              <!-- Order Header -->
+              <div class="flex flex-wrap gap-4 justify-between items-center border-b border-gray-700 pb-4 mb-4">
+                <div>
+                  <h2 class="text-xl font-serif text-white">{{ 'purchases.order' | translate }} #{{order.id}}</h2>
+                  <p class="text-sm"><span class="font-semibold">{{ 'purchases.date' | translate }}:</span> {{ order.created_at | date: 'longDate' }}</p>
+                </div>
+                <div>
+                  <p class="text-sm"><span class="font-semibold">{{ 'purchases.total' | translate }}:</span> <span class="text-white text-lg">${{ order.total.toFixed(2) }}</span></p>
+                  <p class="text-sm"><span class="font-semibold">{{ 'purchases.status' | translate }}:</span> <span class="text-brand-gold">{{ order.status }}</span></p>
+                </div>
+              </div>
+
+              <!-- Shipping & Items -->
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Shipping Info -->
+                <div>
+                  <h3 class="text-lg font-semibold text-white mb-2">{{ 'purchases.shippingTo' | translate }}</h3>
+                  <div class="text-sm space-y-1">
+                    <p>{{ order.shipping_info.fullName }}</p>
+                    <p>{{ order.shipping_info.address }}</p>
+                    <p>{{ order.shipping_info.city }}, {{ order.shipping_info.zip }}</p>
+                    <p>{{ order.shipping_info.country }}</p>
+                  </div>
+                </div>
+
+                <!-- Items -->
+                <div>
+                  <h3 class="text-lg font-semibold text-white mb-2">{{ 'purchases.items' | translate }} ({{order.order_items.length}})</h3>
+                  <div class="space-y-3">
+                    @for (item of order.order_items; track item.id) {
+                      <div class="flex items-center gap-4">
+                        <img 
+                          [ngSrc]="item.products?.image_url || item.products?.thumbnail_url || 'https://picsum.photos/id/1084/64/64'" 
+                          [alt]="(item.products?.name | translate) || ('purchases.deletedProductAlt' | translate)" 
+                          width="64" 
+                          height="64" 
+                          class="rounded-md object-cover w-16 h-16"
+                          [class.grayscale]="!item.products">
+                        <div>
+                          <p 
+                            class="font-semibold"
+                            [class]="item.products ? 'text-white' : 'text-gray-400 italic'">
+                            {{ (item.products?.name | translate) || ('purchases.productDeleted' | translate) }}
+                          </p>
+                          <p class="text-sm">Qty: {{ item.quantity }} @ ${{ item.price.toFixed(2) }}</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

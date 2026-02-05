@@ -1,0 +1,16 @@
+@if (isOpen()) {
+<div class="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4" (mousedown)="onBackdropClick($event)">
+  <div class="w-full max-w-md bg-brand-navy p-8 rounded-lg shadow-lg text-center" (click)="$event.stopPropagation()">
+    <h2 class="text-2xl font-serif text-white mb-4">{{ 'dialog.confirm.title' | translate }}</h2>
+    <p class="text-brand-text mb-8">{{ messageKey() | translate:messageParams() }}</p>
+    <div class="flex justify-center space-x-4">
+      <button (click)="onCancel()" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-md transition-colors">
+        {{ 'dialog.confirm.cancelButton' | translate }}
+      </button>
+      <button (click)="onConfirm()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md transition-colors">
+        {{ 'dialog.confirm.confirmButton' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+}

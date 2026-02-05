@@ -1,0 +1,41 @@
+<div class="bg-brand-dark py-20 px-4">
+  <div class="container mx-auto space-y-20">
+    
+    <div class="text-center">
+      <h1 class="text-5xl font-serif text-white font-bold mb-4">{{ title() | translate }}</h1>
+      <p class="text-lg text-brand-text max-w-3xl mx-auto">{{ subtitle() | translate }}</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="text-center md:text-left">
+        <h2 class="text-4xl font-serif text-white mb-4">{{ originsTitle() | translate }}</h2>
+        <p class="text-brand-text leading-relaxed">{{ originsContent() | translate }}</p>
+      </div>
+      <div class="rounded-lg overflow-hidden">
+        <img [src]="originsImage()" [alt]="'admin.siteContent.story.originsImageTitle' | translate" width="800" height="600" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+      </div>
+    </div>
+    
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="rounded-lg overflow-hidden md:order-2">
+        <img [src]="sevenMetalsImage()" [alt]="'admin.siteContent.story.sevenMetalsImageTitle' | translate" width="800" height="600" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+      </div>
+      <div class="text-center md:text-left md:order-1">
+        <h2 class="text-4xl font-serif text-white mb-4">{{ sevenMetalsTitle() | translate }}</h2>
+        <p class="text-brand-text leading-relaxed">{{ sevenMetalsContent() | translate }}</p>
+      </div>
+    </div>
+
+    <div class="text-center max-w-4xl mx-auto bg-brand-navy/50 p-8 sm:p-12 rounded-lg border border-brand-purple/20">
+      <div class="relative w-full">
+          <span class="absolute -top-4 -left-4 text-brand-gold text-7xl font-serif select-none">&ldquo;</span>
+          <p class="text-2xl font-serif italic text-white leading-relaxed z-10 relative px-12">
+              {{ quoteContent() | translate }}
+          </p>
+          <span class="absolute -bottom-10 -right-4 text-brand-gold text-7xl font-serif select-none">&rdquo;</span>
+      </div>
+      <p class="text-brand-text mt-6 z-10 relative">{{ quoteAuthor() | translate }}</p>
+    </div>
+
+  </div>
+</div>

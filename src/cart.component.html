@@ -1,0 +1,50 @@
+<div class="bg-brand-dark py-20 px-4 text-brand-text">
+  <div class="container mx-auto max-w-4xl">
+    <h1 class="text-4xl md:text-5xl font-serif text-white font-bold mb-8 text-center">{{ 'cart.title' | translate }}</h1>
+    
+    @if (cartItems().length > 0) {
+      <div class="bg-brand-navy p-4 sm:p-8 rounded-lg">
+        <div class="space-y-6">
+          <!-- Cart Items -->
+          @for (item of cartItems(); track item.product.id) {
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-gray-700 pb-4">
+              <div class="flex items-center gap-4 w-full sm:w-auto">
+                <img [ngSrc]="item.product.image_url || item.product.thumbnail_url || 'https://picsum.photos/100/100'" [alt]="item.product.name | translate" width="100" height="100" class="rounded-lg object-cover w-24 h-24">
+                <div>
+                  <h2 class="text-lg font-serif text-white">{{ item.product.name | translate }}</h2>
+                  <p class="text-sm text-brand-text">{{ item.product.note | translate }}</p>
+                  <button (click)="removeItem(item.product.id!)" class="text-sm text-red-500 hover:underline mt-1">{{ 'cart.remove' | translate }}</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 justify-between w-full sm:w-auto">
+                <input type="number" [value]="item.quantity" (change)="updateQuantity(item.product.id!, $event)" min="1" class="w-20 bg-brand-dark border border-brand-purple/50 text-white rounded-md px-3 py-1 text-center focus:outline-none focus:ring-2 focus:ring-brand-purple">
+                <p class="text-lg text-white font-semibold w-24 text-right">${{ (item.product.price * item.quantity).toFixed(2) }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="mt-8 text-right">
+          <h2 class="text-2xl font-serif text-white">{{ 'cart.summary.title' | translate }}</h2>
+          <div class="text-lg mt-2">
+            <span class="text-brand-text">{{ 'cart.summary.subtotal' | translate }}: </span>
+            <span class="text-white font-semibold">${{ cartTotal().toFixed(2) }}</span>
+          </div>
+          <p class="text-sm text-gray-400 mt-2">{{ 'cart.summary.shippingNote' | translate }}</p>
+          <button routerLink="/checkout" class="mt-6 bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-8 rounded-md text-lg transition-colors duration-300">
+            {{ 'cart.summary.checkoutButton' | translate }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="text-center bg-brand-navy p-12 rounded-lg">
+        <h2 class="text-2xl font-serif text-white mb-4">{{ 'cart.empty.title' | translate }}</h2>
+        <p class="text-brand-text mb-6">{{ 'cart.empty.subtitle' | translate }}</p>
+        <button routerLink="/shop" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-3 px-8 rounded-md text-lg transition-colors duration-300">
+          {{ 'cart.empty.button' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

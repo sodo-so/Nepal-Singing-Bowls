@@ -1,0 +1,90 @@
+<header class="bg-brand-navy fixed top-0 w-full z-50 shadow-lg">
+  <nav class="container mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-2 sm:space-x-4">
+      <div class="flex items-center space-x-2 cursor-pointer" routerLink="/">
+        <svg
+          class="w-8 h-8 text-brand-purple"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 18.75a6 6 0 0 0 6-6v-1.5a6 6 0 0 0-6-6h-1.5a6 6 0 0 0-6 6v1.5a6 6 0 0 0 6 6Z"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 18.75a6 6 0 0 1 6-6v-1.5a6 6 0 0 1-6-6h-1.5a6 6 0 0 1-6 6v1.5a6 6 0 0 1 6 6Z"
+          />
+        </svg>
+        <span class="text-lg sm:text-xl font-semibold text-white font-serif">{{
+          'header.title' | translate
+        }}</span>
+      </div>
+      <a
+        routerLink="/"
+        class="text-brand-off-white hover:text-brand-purple transition-colors duration-300 border-l border-gray-600 pl-4 hidden sm:block"
+      >
+        {{ 'admin.header.viewSite' | translate }}
+      </a>
+    </div>
+
+    <!-- Desktop controls -->
+    <div class="hidden md:flex items-center space-x-4">
+      <div class="relative">
+        <button (click)="toggleLangMenu()" class="text-brand-off-white hover:text-brand-purple">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3.75h.008v.008H12v-.008ZM12 3.75c-5.116 0-9.25 4.134-9.25 9.25s4.134 9.25 9.25 9.25 9.25-4.134 9.25-9.25S17.116 3.75 12 3.75Z" />
+          </svg>
+        </button>
+        @if(isLangMenuOpen()) {
+          <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-50 border border-gray-700" (mouseleave)="isLangMenuOpen.set(false)">
+            @for(lang of languages(); track lang.code) {
+              <a (click)="changeLanguage(lang.code)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ lang.label }}</a>
+            }
+          </div>
+        }
+      </div>
+      @if(user(); as u) {
+        <span class="text-brand-text text-sm">{{ 'admin.header.welcome' | translate:{email: u.email} }}</span>
+        <button
+          (click)="signOut()"
+          class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-4 rounded-md transition-colors duration-300 text-sm"
+        >
+          {{ 'header.logout' | translate }}
+        </button>
+      }
+    </div>
+
+    <!-- Mobile controls -->
+    <div class="md:hidden flex items-center space-x-4">
+       <div class="relative">
+        <button (click)="toggleLangMenu()" class="text-brand-off-white hover:text-brand-purple">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3.75h.008v.008H12v-.008ZM12 3.75c-5.116 0-9.25 4.134-9.25 9.25s4.134 9.25 9.25 9.25 9.25-4.134 9.25-9.25S17.116 3.75 12 3.75Z" />
+          </svg>
+        </button>
+        @if(isLangMenuOpen()) {
+          <div class="absolute right-0 mt-2 w-48 bg-brand-dark rounded-md shadow-lg py-1 z-50 border border-gray-700" (mouseleave)="isLangMenuOpen.set(false)">
+            @for(lang of languages(); track lang.code) {
+              <a (click)="changeLanguage(lang.code)" class="block px-4 py-2 text-sm text-brand-off-white hover:bg-brand-purple hover:text-white cursor-pointer">{{ lang.label }}</a>
+            }
+          </div>
+        }
+      </div>
+       @if(user(); as u) {
+        <button
+          (click)="signOut()"
+          class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-1 px-3 rounded-md transition-colors duration-300 text-sm"
+        >
+          {{ 'header.logout' | translate }}
+        </button>
+      }
+    </div>
+
+  </nav>
+</header>

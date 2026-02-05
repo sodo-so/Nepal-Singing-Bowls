@@ -1,0 +1,29 @@
+
+@if (isOpen()) {
+<div class="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4" (mousedown)="onBackdropClick($event)">
+  <div class="w-full max-w-md bg-brand-navy p-8 rounded-lg shadow-lg" (click)="$event.stopPropagation()">
+    <h2 class="text-2xl font-serif text-white mb-4">{{ 'dialog.gemini.title' | translate }}</h2>
+    <p class="text-brand-text mb-6">
+      {{ 'dialog.gemini.description' | translate }}
+    </p>
+    <div>
+      <label for="gemini-api-key" class="block text-sm font-medium text-brand-text mb-2">{{ 'dialog.gemini.apiKeyLabel' | translate }}</label>
+      <input 
+        type="password" 
+        id="gemini-api-key" 
+        [(ngModel)]="apiKey"
+        (keydown.enter)="onSave()"
+        [placeholder]="'dialog.gemini.apiKeyPlaceholder' | translate" 
+        class="w-full bg-brand-dark border border-brand-purple/50 text-white rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-purple">
+    </div>
+    <div class="flex justify-end space-x-4 mt-8">
+      <button (click)="onCancel()" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-md transition-colors">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button (click)="onSave()" [disabled]="!apiKey.trim()" class="bg-brand-purple hover:bg-brand-light-purple text-white font-semibold py-2 px-6 rounded-md transition-colors disabled:opacity-50">
+        {{ 'dialog.gemini.saveButton' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+}
